@@ -12,11 +12,20 @@ whole to `DONE.md`; nothing finished stays here.
   `OLD`) out of it, and the "for now" notes out of the preface and the
   README. If Fixpt chooses the three-line form instead, rerun
   `tools/check.py --fix` and revise chapter 1's first frames to match.
-- **The author's read of the first draft.** Nothing past chapter 1 has
-  been read by him yet. His notes decide the next items here.
 - **GitHub Pages.** To be turned on by the owner: Settings → Pages →
   deploy from a branch, `main`, `/ (root)`. Then put the address in the
   README.
+
+## From the author's read (2026-12-17)
+
+- **What the book is for**, in his words: "the exploration of the various
+  type system ideas and, potentially, how they combine together." He
+  finds that handled well so far, "especially when it comes to using the
+  spin effect as a way to explain why various constraints are in place."
+  So: keep `spin` as the thread, and prefer a frame where two ideas meet
+  over a frame that adds a feature.
+- He read to the end but only skimmed chapter 10 (`par`), though
+  concurrency is what motivated FX-87. It may not be earning its place.
 
 ## Open questions
 
