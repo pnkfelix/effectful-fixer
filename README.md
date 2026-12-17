@@ -33,6 +33,18 @@ look. There is nothing to build.
 | [10. All at Once](book/10-all-at-once.html) | `par` and interference; I-cells |
 | [The Laws](book/11-the-laws.html) | all twelve |
 
+## What is in this repository
+
+| File | What it is |
+| - | - |
+| `index.html` | the contents page |
+| `book/NN-*.html` | the chapters, one page each, written by hand |
+| `book/book.css` | how they look |
+| `tools/check.py` | runs every example and compares what Fixpt prints |
+| `TODO.md` | what is still to be done |
+| `DONE.md` | what was done, moved out of `TODO.md` |
+| `CLAUDE.md` | guidance for an LLM working on the book |
+
 ## Writing it
 
 A chapter is a run of frames, and now and then a law:
@@ -44,7 +56,8 @@ A chapter is a run of frames, and now and then a law:
     <pre class="fx">(get stash)</pre>
   </div>
   <div class="a">
-    <pre class="out">0 : int ! (maxeff (read @vault) (read (globals stash)))</pre>
+    <pre class="out">: int ! (maxeff (read @vault) (read (globals stash)))
+0</pre>
     <p><code>0</code>. <code>get</code> looks inside a cell.</p>
   </div>
 </section>

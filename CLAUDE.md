@@ -1,0 +1,49 @@
+# Working on this book
+
+*The Effectful Fixer* teaches FX-26 (defined by Fixpt,
+`pnkfelix/fixpt`) in questions and answers, in the manner of *The Little
+Lisper*. `README.md` says what is in the repository and how a chapter is
+marked up. This file is what to keep to when changing it.
+
+## The rule that matters
+
+**Every example was run, and the book says so.** Nothing goes in an
+`<pre class="out">` that Fixpt did not print (see the one exception
+below).
+
+- Build Fixpt and run `FIXPT=path/to/fixpt tools/check.py` before every
+  commit. It must print `ok`.
+- Never write output by hand or from memory of the language. Write the
+  program, run `tools/check.py --fix`, then read what came out and write
+  the prose to it. FX-26 is still being designed, and it surprises.
+- When a claim in the prose is not shown by an example ("this would be
+  refused"), try it before writing it.
+- When `--fix` changes a block, reread the frames around it: the prose
+  says what the block shows.
+- The exception: the book shows `: type ! effect` and then the value,
+  ahead of Fixpt, and `tools/check.py` rewrites Fixpt's lines to that.
+  `TODO.md` says when that comes out.
+
+## How it is written
+
+- A question on the left, an answer on the right; short. One new thing
+  to a frame. The reader should be able to answer most questions before
+  looking.
+- A law only when the frames before it have earned it. There are twelve;
+  `book/11-the-laws.html` repeats each word for word, so change both.
+- The examples are the book's own: a crew, a vault, a take. Nothing is
+  taken from *The Little Lisper* or its successors but the manner, and
+  nothing from Heist.
+- The HTML is the source and is edited by hand. There is no build step,
+  and none is to be added without asking.
+- Plain words. No term before the example that needs it.
+
+## How the work is tracked
+
+- `TODO.md` holds what is to be done. A finished item is moved whole to
+  `DONE.md`, not ticked and left.
+- Something Fixpt should do differently is not worked around quietly: it
+  is written up as a file in Fixpt's `docs/requests/`, in the form of the
+  ones there, for the owner to take to that team.
+- The owner has said, for now, to commit straight to `main`. Ask again in
+  a new session rather than assume it.
