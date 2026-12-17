@@ -297,6 +297,62 @@ each is a type-system idea, which is what the book is for.
 - Data with less type theory in it: fixed-width integers, floats,
   bloblets, strings and bytes at a region, arrays, mappings.
 
+## Leads: what would motivate lollipop arrows and separation logic
+
+Asked by the author, 2026-12-17. Leads from one day with the language,
+not a case. Lollipop arrows are not expected in FX before 2027.
+
+For lollipop arrows (a thing used once, or a state given up):
+
+- **The vault door**, in chapter 7. `flip` turns an open door into a
+  shut one in the type, but the old open door is still usable, and
+  `(walk-in ours)` after `(flip ours)` is accepted. The clearest case,
+  and already a frame.
+- **I-cells.** One is filled once; filling one twice checks, and fails
+  only when run (tried). A write capability that is consumed would make
+  it a type error.
+- **Continuations.** Fixpt's doc has one-shot continuations, and decides
+  when `cwcc` needs no `spin` by a syntactic rule about where the
+  continuation is called. "At most once" is what an affine arrow says.
+- **Freezing and regions that end.** `letfreeze` and `letregion` change
+  what may be done with data only at the edge of a lexical block; a
+  token handed over could do it at any point.
+
+For separation logic (disjointness finer than a region):
+
+- **`par` refused on cells that do not overlap.** Tried:
+
+  ```
+  (define a (ref int @vault) (new 0))
+  (define b (ref int @vault) (new 0))
+  (par ((x (set a 1)) (y (set b 2))) (+ (get a) (get b)))
+  ```
+
+  "`par`'s branches interfere: one has (write @vault) and another (write
+  @vault)". The region is the only unit of apartness, so the programmer
+  must split regions to say two cells are apart. The one example to
+  carry the argument: three lines, a real refusal, and the programmer
+  plainly right.
+- **Narrowing lost the same way.** By the doc, a fact about `(car x)`
+  lasts until any write to the region it reads through, an unrelated
+  cell's included. (Not tried.)
+- **Contracts stop at state.** Specifications speak of integers,
+  booleans, pure functions and finite lists; nothing can be promised of
+  what a cell holds afterwards, or of what was left alone. That is the
+  frame rule's work.
+
+Against, or to settle first:
+
+- Regions and effects are already a coarse separation, and masking is a
+  small frame rule. Much of what the two would buy is had today at a
+  region's grain.
+- Linearity must settle with `cwcc`: a continuation resumed twice
+  duplicates what it holds. The effects already say who may jump where,
+  which may help, but it is a design problem.
+
+For the book: the door frame could point forward; the two-cell `par`
+would fit chapter 10, as the place where regions are too coarse.
+
 ## Open questions
 
 - **What to add.** Left out so far: modules; processes and messages;
