@@ -94,7 +94,8 @@
   </div>
   <div class="a">
     <pre class="out">payroll : (subr pure ((listof member acyclic)) int) ! pure
-500 : int ! (read (globals crew payroll))</pre>
+: int ! (read (globals crew payroll))
+500</pre>
     <p><code>500</code>. The same shape as ever: <code>null?</code>, something with the <code>car</code>, again on the <code>cdr</code>.</p>
   </div>
 </section>
@@ -114,7 +115,8 @@
 (sum #:gem 'ruby)</pre>
   </div>
   <div class="a">
-    <pre class="out">#&lt;sum cash&gt; : (sumof (#:cash int)) ! pure
+    <pre class="out">: (sumof (#:cash int)) ! pure
+#&lt;sum cash&gt;
 : (sumof (#:gem symbol)) ! pure
 #&lt;sum gem&gt;</pre>
     <p>A <em>sum</em>: one thing, wearing a tag that says which kind of thing it is.</p>
@@ -149,7 +151,8 @@
     <pre class="fx">(the loot (sum #:cash 500))</pre>
   </div>
   <div class="a">
-    <pre class="out">#&lt;sum cash&gt; : loot ! pure</pre>
+    <pre class="out">: loot ! pure
+#&lt;sum cash&gt;</pre>
     <p>Yes. Something that is certainly cash will do wherever cash-or-gem-or-art is expected. Knowing more never hurts.</p>
   </div>
 </section>
@@ -177,8 +180,10 @@
 (worth (sum #:art (product (title "Nighthawks") (price 90000))))</pre>
   </div>
   <div class="a">
-    <pre class="out">500 : int ! (read (globals worth))
-1000 : int ! (read (globals worth))
+    <pre class="out">: int ! (read (globals worth))
+500
+: int ! (read (globals worth))
+1000
 : int ! (read (globals worth))
 90000</pre>
     <p>Five hundred, a thousand, and a great deal.</p>
@@ -221,7 +226,8 @@
   </div>
   <div class="a">
     <pre class="out">cash? : (subr pure (loot) bool) ! pure
-#f : bool ! (read (globals cash?))</pre>
+: bool ! (read (globals cash?))
+#f</pre>
     <p>An <code>else</code> arm takes all the rest. It is a way of forgetting on purpose.</p>
   </div>
 </section>
@@ -295,7 +301,8 @@ box : (subr pure (crate crate) crate) ! pure</pre>
   </div>
   <div class="a">
     <pre class="out">gems : (subr pure (crate) int) ! pure
-3 : int ! (read (globals gems shipment))</pre>
+: int ! (read (globals gems shipment))
+3</pre>
     <p>Three. For a datatype, an arm names each thing under the tag, in order, inside parentheses.</p>
   </div>
 </section>
@@ -346,8 +353,10 @@ box : (subr pure (crate crate) crate) ! pure</pre>
 (price 'ruby)</pre>
   </div>
   <div class="a">
-    <pre class="out">500 : int ! (read (globals price))
-1000 : int ! (read (globals price))</pre>
+    <pre class="out">: int ! (read (globals price))
+500
+: int ! (read (globals price))
+1000</pre>
     <p>An <code>int</code> is worth itself. A <code>symbol</code> is a gem.</p>
   </div>
 </section>
@@ -380,8 +389,10 @@ box : (subr pure (crate crate) crate) ! pure</pre>
 (the (listof (oneof int symbol)) (list 500 'ruby 20))</pre>
   </div>
   <div class="a">
-    <pre class="out">early : (oneof int symbol) ! pure
-(500 ruby 20) : (listof (oneof int symbol) acyclic) ! pure</pre>
+    <pre class="out">: (oneof int symbol) ! pure
+early
+: (listof (oneof int symbol) acyclic) ! pure
+(500 ruby 20)</pre>
     <p>Now we can, by saying that either is expected.</p>
   </div>
 </section>
@@ -409,8 +420,10 @@ box : (subr pure (crate crate) crate) ! pure</pre>
 (cut-of 'mole crew)</pre>
   </div>
   <div class="a">
-    <pre class="out">100 : (oneof false int) ! (read (globals crew cut-of))
-#f : (oneof false int) ! (read (globals crew cut-of))</pre>
+    <pre class="out">: (oneof false int) ! (read (globals crew cut-of))
+100
+: (oneof false int) ! (read (globals crew cut-of))
+#f</pre>
     <p><code>100</code>, and no answer.</p>
   </div>
 </section>
@@ -440,7 +453,8 @@ box : (subr pure (crate crate) crate) ! pure</pre>
   (if (int? c) (+ 50 c) 0))</pre>
   </div>
   <div class="a">
-    <pre class="out">150 : int ! (read (globals crew cut-of))</pre>
+    <pre class="out">: int ! (read (globals crew cut-of))
+150</pre>
     <p>Asked, and answered.</p>
   </div>
 </section>
@@ -477,7 +491,8 @@ box : (subr pure (crate crate) crate) ! pure</pre>
   </div>
   <div class="a">
     <pre class="out">steps : (subr pure (plan) int) ! pure
-5 : int ! (read (globals job steps))</pre>
+: int ! (read (globals job steps))
+5</pre>
     <p>Five.</p>
   </div>
 </section>

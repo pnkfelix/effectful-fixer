@@ -4,6 +4,16 @@ Finished items, moved here whole from `TODO.md`, newest first.
 
 ## 2026-12-17
 
+- **The page fits itself.** In two columns a program stands level with
+  its type and effect, and a program of several forms is rows, each
+  level with what was said of it. `book/book.js` re-indents any
+  S-expression too long for its column and breaks `: type ! effect`
+  before the `!`. Questions that only repeated their program are gone.
+- **The checker paired lines with the wrong forms**, after one of
+  Fixpt's `; … redefined` remarks and after a `define-type` (which
+  prints nothing), so some blocks in chapters 1, 3, 5, 6 and 7 showed a
+  definition as an expression or the reverse. Fixed in `tools/check.py`
+  and the blocks regenerated.
 - **Type and effect before the value.** The book shows an expression as
   `: type ! effect` and then its value on the next line. Chapter 1's
   first frames and the First Law were rewritten to that order;

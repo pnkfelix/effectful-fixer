@@ -56,3 +56,8 @@ pre.shell { background: none; border: 1px solid var(--rule); }
   .frame:has(> .q > pre.fx:last-child):has(> .a > pre.out:first-child) > .a > * { grid-column: 2; }
   .frame:has(> .q > pre.fx:last-child):has(> .a > pre.out:first-child) > .a > pre.out:first-child { grid-row: 2; margin-top: 0; align-self: start; }
 }
+
+/* Rows that book.js makes of a program of several forms and of what was
+   said of each, so that the two stand level. */
+pre .row { display: block; }
+pre .row + .row { margin-top: .5em; padding-top: .5em; border-top: 1px dashed var(--rule); }

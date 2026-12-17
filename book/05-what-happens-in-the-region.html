@@ -356,9 +356,10 @@ total : (subr pure ((listof int acyclic)) int) ! pure</pre>
 total</pre>
   </div>
   <div class="a">
-    <pre class="out">total
-500 : int ! (read (globals total))
-#&lt;native-closure 2 fields 0 bytes&gt; : (subr pure ((listof int acyclic)) int) ! (read (globals total))</pre>
+    <pre class="out">: int ! (read (globals total))
+500
+: (subr pure ((listof int acyclic)) int) ! (read (globals total))
+#&lt;native-closure 2 fields 0 bytes&gt;</pre>
     <p><code>500</code>, and <code>total</code> is a <code>(subr pure ((listof int acyclic)) int)</code>.</p>
   </div>
 </section>

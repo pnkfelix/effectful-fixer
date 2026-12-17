@@ -256,16 +256,82 @@ function columns(pre) {
   return each > 0 ? Math.floor(room / each + 0.01) : 80;
 }
 
+// The lines of `out` that belong to each form of `forms`: for a
+// definition its line (a datatype's, one for each thing it makes), for an
+// expression its `: type ! effect` and then its value, or how it failed.
+// Null where the two do not match up that way.
+function groups(forms, out) {
+  const lines = out.split("\n");
+  if (lines.some((l) => l.startsWith("fixpt:"))) return null;
+  const all = [];
+  let at = 0;
+  for (const form of forms) {
+    const head = form.items && form.items[0] && !form.items[0].items ? form.items[0].flat : "";
+    let take, notes = 0;
+    while (at + notes < lines.length && lines[at + notes].startsWith(";")) notes++; // Fixpt's remarks
+    at += notes;
+    if (head.startsWith("define")) {
+      take = head === "define-datatype" ? form.items.length - 2 : head === "define-type" ? 0 : 1;
+    } else {
+      if (at >= lines.length || !lines[at].startsWith(": ")) return null;
+      take = at + 1 < lines.length ? 2 : 1;
+    }
+    if (take < 0 || at + take > lines.length) return null;
+    all.push(lines.slice(at - notes, at + take).join("\n"));
+    at += take;
+  }
+  return at === lines.length ? all : null;
+}
+
 const blocks = [...document.querySelectorAll("pre.fx, pre.out")].map((pre) => [pre, pre.textContent]);
+
+// Where a frame sets a program beside what it printed, and the program
+// is several forms, each form is a row, level with what was said of it.
+function rows(k, W, W2) {
+  const [fx, text] = blocks[k];
+  const next = blocks[k + 1];
+  if (!fx.classList.contains("fx") || !next || !next[0].classList.contains("out")) return false;
+  const frame = fx.closest(".frame");
+  if (!frame || next[0].closest(".frame") !== frame) return false;
+  if (getComputedStyle(fx.parentElement).display !== "contents") return false;
+  let forms;
+  try {
+    forms = read(text);
+  } catch (e) {
+    return false;
+  }
+  if (forms.length < 2 || text.slice(0, forms[0].start).trim()) return false;
+  const said = groups(forms, next[1]);
+  if (!said) return false;
+  const sources = forms.map((f, n) => text.slice(f.start, n + 1 < forms.length ? forms[n + 1].start : text.length).trimEnd());
+  const fill = (pre, texts) => {
+    pre.textContent = "";
+    return texts.map((t) => {
+      const row = document.createElement("span");
+      row.className = "row";
+      row.textContent = t;
+      pre.append(row);
+      return row;
+    });
+  };
+  const left = fill(fx, sources.map((t) => program(t, W)));
+  const right = fill(next[0], said.map((t) => printed(t, W2)));
+  left.forEach((row, n) => {
+    const tall = Math.max(row.getBoundingClientRect().height, right[n].getBoundingClientRect().height);
+    row.style.minHeight = right[n].style.minHeight = tall + "px";
+  });
+  return true;
+}
 
 function fit() {
   // Measure with the text as it was written, then set them all.
   for (const [pre, text] of blocks) pre.textContent = text;
-  const widths = blocks.map(([pre]) => columns(pre));
-  blocks.forEach(([pre, text], k) => {
-    const W = Math.max(widths[k], 20);
-    pre.textContent = pre.classList.contains("fx") ? program(text, W) : printed(text, W);
-  });
+  const widths = blocks.map(([pre]) => Math.max(columns(pre), 20));
+  for (let k = 0; k < blocks.length; k++) {
+    const [pre, text] = blocks[k];
+    if (rows(k, widths[k], widths[k + 1])) k++;
+    else pre.textContent = pre.classList.contains("fx") ? program(text, widths[k]) : printed(text, widths[k]);
+  }
 }
 
 fit();

@@ -530,11 +530,11 @@ early</pre>
   </div>
   <div class="a">
     <pre class="out">; `crew-size` redefined: every use sees the new one
-: int ! pure
-crew-size
+crew-size : int ! pure
 : int ! (read (globals crew-size share take))
 100
-125 : int ! (read (globals fixed-share take))</pre>
+: int ! (read (globals fixed-share take))
+125</pre>
     <p>It matters. <code>share</code> looks each time it is called, finds five, and says <code>100</code>. <code>fixed-share</code> looked once, when there were four, and still says <code>125</code>.</p>
   </div>
 </section>

@@ -57,25 +57,28 @@ def forms(program):
             head = head.group(1) if head else ""
             if head == "define-datatype":
                 out.append(len(re.findall(r"\(", re.sub(r"\([^()]*\)", "()", text[1:]))))
+            elif head == "define-type":
+                out.append(0)  # says nothing
             elif head.startswith("define"):
                 out.append(1)
             else:
-                out.append(0)  # an expression
+                out.append(None)  # an expression
     return out
 
 
 def type_first(program, lines):
     """`value : T ! E` as `: T ! E` and then the value, for each expression."""
-    todo, out = forms(program), []
+    todo, out = [n for n in forms(program) if n != 0], []
     for line in lines:
-        if line.startswith("fixpt:") or line.startswith("! ") or not todo:
+        if line.startswith(("fixpt:", "! ", ";")) or not todo:
             out.append(line)
-        elif todo[0] > 1:
+        elif todo[0] is not None:
             todo[0] -= 1
-            out.append(line)
-        elif todo.pop(0):
+            if not todo[0]:
+                todo.pop(0)
             out.append(line)
         else:
+            todo.pop(0)
             value, _, found = line.rpartition(" : ")
             out.append(": " + found)
             if value:
