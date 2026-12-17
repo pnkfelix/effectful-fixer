@@ -34,9 +34,9 @@ below).
   looking.
 - A law only when the frames before it have earned it. A law is named
   for what it is about ("The Law of `spin`") and says what that thing
-  means; a commandment is numbered ("The First Commandment") and is
-  advice on how to write. That is the Little books' own usage; a law is
-  never numbered. There are twelve laws and two commandments;
+  means; a commandment is named the same way ("The Commandment of the
+  Caller's Choice") and is advice on how to write. Neither is ever
+  numbered. There are twelve laws and two commandments;
   `book/12-the-laws.html` repeats each word for word, so change both.
 - The examples are the book's own: a crew, a vault, a take. Nothing is
   taken from *The Little Lisper* or its successors but the manner, and
