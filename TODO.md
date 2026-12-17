@@ -353,6 +353,28 @@ Against, or to settle first:
 For the book: the door frame could point forward; the two-cell `par`
 would fit chapter 10, as the place where regions are too coarse.
 
+**And for macro shapes, names and scopes** (the author, same day: "I had
+some vague dream that the * separator might unlock scoping rules"). Not
+dismissed; three connections to test in the macros investigation, all
+reasoning and none tried:
+
+- **Hygiene is a separation.** The names a template brings and the names
+  a use brings must not meet. `A * B` read as "A and B hold of disjoint
+  sets of names" says that; freshness of a name for a piece of syntax is
+  the same statement with one name. The frame rule would then read:
+  expanding a macro leaves alone every name it does not mention.
+- **Binding is the wand.** "`body`, given one more name that is fresh" is
+  what `x -* body` says. `(bind x in body)` may be that.
+- **FX-26 already has a coarse version.** Take a name as a region: a
+  piece of syntax's free names are an effect on it, a binder is
+  `letregion` (the name may not escape, which is masking), and capture
+  is two parts interfering, as `par`'s branches do. Whether scope can be
+  said with the effect system as it stands is the first thing to try.
+- **Lollipop is there already, unnamed.** Fixpt's doc says a macro
+  definition is checked for "an expression placed once": a template is
+  linear in its expression operands. That is a lollipop from operands to
+  an expression, enforced by a special rule.
+
 ## Open questions
 
 - **What to add.** Left out so far: modules; processes and messages;
