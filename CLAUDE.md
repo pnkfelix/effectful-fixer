@@ -78,13 +78,15 @@ You are only meant to write to the effectful-fixer repo."
 - Building Fixpt locally to run the examples is fine. A local patch
   needed to build it stays uncommitted.
 - A request for the Fixpt team (or any other) is a file under
-  `docs/requests/` in this repo. The owner decides whether and how it
-  reaches the other team.
+  `docs/requests/` in this repo, in the form Heist uses for its own
+  (`docs/requests/README.md`): named `fixpt-<topic>.md`, self-contained,
+  with a `Status:` line, a repro, the exact commands and the answers.
+  The owner decides whether and how it reaches the other team.
 - `.claude/settings.json` runs `.claude/hooks/only-this-repo.py` before
   every shell command and refuses a git write or a GitHub API write
   aimed at another repository. It reads the command's text, so it
   catches a slip and not a determined dodge; the rule above is the rule.
   Do not weaken or remove the hook without the owner saying so.
 - Three requests were pushed to Fixpt's `docs/requests/` on 2026-12-17,
-  before this rule. The owner said to leave them there. They are listed
-  in `docs/requests/README.md`.
+  before this rule. The owner said to leave them there. Their home is
+  now the `fixpt-` copies in this repo's `docs/requests/`.

@@ -1,20 +1,32 @@
 # Requests
 
-Things this book would like from another project, written here for the
-owner to carry over. Nothing in this folder is pushed anywhere else: this
-project writes only to its own repository (see `CLAUDE.md`).
+What this book would like from another project, kept here for the owner
+to carry over. The form is the one Heist uses in its own
+`docs/requests/`:
 
-One file per request: what is asked, why the book wants it, what runs
-today, and what would count as done.
+- One file per request, named for the project asked and the topic:
+  `fixpt-<topic>.md`.
+- A title, "Request to Fixpt: …", then a `Status:` line: when it was
+  drafted, against which Fixpt commit, and later how it was answered.
+- Self-contained: what the book wants, what happens today with the exact
+  commands and their answers, and what is asked.
+- Programs that show it go in a folder of the same name beside the file,
+  with their output in `results.txt`.
+- A gap that costs a few annotations is not worth a request: annotate
+  and mention it. Request when the cost is large or recurs.
 
-## Already in Fixpt
+Nothing here is written into another repository (see `CLAUDE.md`,
+"Write only here").
 
-Three requests were pushed straight to Fixpt's `docs/requests/` on
-2026-12-17, before the rule above. The owner said to leave them there, so
-they are not copied here:
+## The requests
 
-- `eval-type-and-effect-first.md`: print `: type ! effect` before the value.
-- `abstraction-functions-and-math-types.md`: what a contracts chapter needs.
-- `macros-as-typed-procedures.md`: transformers over scope-indexed terms.
+- `fixpt-eval-type-and-effect-first.md`: print `: type ! effect` before
+  the value.
+- `fixpt-abstraction-functions-and-math-types.md`: what a contracts
+  chapter needs, in five steps.
+- `fixpt-macros-as-typed-procedures.md`: transformers over scope-indexed
+  terms. Its programs are in `notes/macros-model/`.
 
-New requests, and revisions to these, go in this folder.
+Copies of these three were pushed to Fixpt's `docs/requests/` (without
+the `fixpt-` prefix) on 2026-12-17, before the rule. The owner said to
+leave them there.

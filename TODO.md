@@ -5,9 +5,9 @@ whole to `DONE.md`; nothing finished stays here.
 
 ## Waiting on someone
 
-The three Fixpt requests below were pushed to Fixpt's own repository
-before the write-only-here rule; they stay there. Anything new goes in
-this repo's `docs/requests/`.
+The three Fixpt requests below live in this repo's `docs/requests/`
+as `fixpt-<name>.md`. Copies were pushed to Fixpt's own repository
+before the write-only-here rule, and stay there.
 
 - **Fixpt: a macro as a typed procedure over scoped terms.** Filed
   2026-12-17 as Fixpt's `docs/requests/macros-as-typed-procedures.md`,
