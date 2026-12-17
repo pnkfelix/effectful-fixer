@@ -5,6 +5,10 @@ whole to `DONE.md`; nothing finished stays here.
 
 ## Waiting on someone
 
+The three Fixpt requests below were pushed to Fixpt's own repository
+before the write-only-here rule; they stay there. Anything new goes in
+this repo's `docs/requests/`.
+
 - **Fixpt: a macro as a typed procedure over scoped terms.** Filed
   2026-12-17 as Fixpt's `docs/requests/macros-as-typed-procedures.md`,
   in layers: `datum` transformers stay; the main ask is a transformer
@@ -101,7 +105,7 @@ the API for FX-27 and beyond."
 So this chapter is written differently from the others: as an
 investigation, one tiny macro at a time, keeping a *friction log*
 beside it (what had to be said twice, what could not be said, what the
-message was when it went wrong). The log becomes a file in Fixpt's
+message was when it went wrong). The log becomes a file in this repo's
 `docs/requests/` when it has a shape. Write the log before the prose.
 
 **Begun 2026-12-17.** The log is `notes/friction-macros.md`, seventeen

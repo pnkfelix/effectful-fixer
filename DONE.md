@@ -58,3 +58,5 @@ Finished items, moved here whole from `TODO.md`, newest first.
   built a page from them are gone.
 - **A first draft.** A preface, ten chapters and twelve laws, with
   invented examples (a crew, a vault, a take), every one of them run.
+
+- 2026-12-17: write-only-here rule recorded in `CLAUDE.md`; `docs/requests/` made; a hook in `.claude/` refuses git and GitHub writes aimed at another repository.

@@ -62,7 +62,29 @@ below).
 - `TODO.md` holds what is to be done. A finished item is moved whole to
   `DONE.md`, not ticked and left.
 - Something Fixpt should do differently is not worked around quietly: it
-  is written up as a file in Fixpt's `docs/requests/`, in the form of the
-  ones there, for the owner to take to that team.
+  is written up as a file in this repo's own `docs/requests/`, for the
+  owner to carry to that team. See "Write only here" below.
 - The owner has said, for now, to commit straight to `main`. Ask again in
   a new session rather than assume it.
+
+## Write only here
+
+The owner's rule, said 2026-12-17: "keep your requests in your own repo.
+You are only meant to write to the effectful-fixer repo."
+
+- Commit and push to `pnkfelix/effectful-fixer` and nowhere else. Fixpt,
+  Heist and every other repository are read-only: no commits, no pushes,
+  no branches, no issues, no comments, no API writes.
+- Building Fixpt locally to run the examples is fine. A local patch
+  needed to build it stays uncommitted.
+- A request for the Fixpt team (or any other) is a file under
+  `docs/requests/` in this repo. The owner decides whether and how it
+  reaches the other team.
+- `.claude/settings.json` runs `.claude/hooks/only-this-repo.py` before
+  every shell command and refuses a git write or a GitHub API write
+  aimed at another repository. It reads the command's text, so it
+  catches a slip and not a determined dodge; the rule above is the rule.
+  Do not weaken or remove the hook without the owner saying so.
+- Three requests were pushed to Fixpt's `docs/requests/` on 2026-12-17,
+  before this rule. The owner said to leave them there. They are listed
+  in `docs/requests/README.md`.

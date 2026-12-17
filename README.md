@@ -44,6 +44,7 @@ look. There is nothing to build.
 | `book/book.js` | fits programs and output to the column: re-indents an S-expression too long for its line, and breaks `: type ! effect` before the `!`. The pages read the same without it |
 | `tools/check.py` | runs every example and compares what Fixpt prints |
 | `drafts/` | chapters set aside, not part of the book and not checked unless named: `tools/check.py drafts/the-fine-print.html` |
+| `docs/requests/` | what the book would like from another project, kept here for the owner to carry over |
 | `notes/` | friction logs: what got in the way in Fixpt while a chapter was written; `notes/macros-model/` holds the programs behind the macros log |
 | `TODO.md` | what is still to be done |
 | `DONE.md` | what was done, moved out of `TODO.md` |
