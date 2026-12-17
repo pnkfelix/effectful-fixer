@@ -31,7 +31,8 @@ look. There is nothing to build.
 | [8. On Ice](book/08-on-ice.html) | lists that can be written; cycles; `letfreeze`, `const`, `acyclic` |
 | [9. The Getaway](book/09-the-getaway.html) | `cwcc`; `goto` and `comefrom`; escape tags and `prompt` |
 | [10. All at Once](book/10-all-at-once.html) | `par` and interference; I-cells |
-| [The Laws](book/11-the-laws.html) | all twelve |
+| [11. The Fine Print](book/11-the-fine-print.html) | `requires` and `ensures`; `fixpt test` and `fixpt verify`; who keeps which; procedures that stand in for others; what a proof leans on; `spin` and what `ensures` does not promise; `assert` |
+| [The Laws](book/12-the-laws.html) | all fourteen |
 
 ## What is in this repository
 
@@ -42,6 +43,7 @@ look. There is nothing to build.
 | `book/book.css` | how they look |
 | `book/book.js` | fits programs and output to the column: re-indents an S-expression too long for its line, and breaks `: type ! effect` before the `!`. The pages read the same without it |
 | `tools/check.py` | runs every example and compares what Fixpt prints |
+| `notes/` | friction logs: what got in the way in Fixpt while a chapter was written |
 | `TODO.md` | what is still to be done |
 | `DONE.md` | what was done, moved out of `TODO.md` |
 | `CLAUDE.md` | guidance for an LLM working on the book |
@@ -83,6 +85,12 @@ ok
 - `<pre class="fx" data-keep>` stays defined for the rest of its chapter;
   each chapter starts afresh.
 - `<pre class="fx" data-no-run>` is shown and not run.
+- `<pre class="fx" data-fresh>` forgets what its chapter has kept.
+- `<pre class="fx" data-cmd="test">` and `data-cmd="verify NAME…"` give
+  the program (what is kept, and the block, which may be empty) to
+  `fixpt test` or `fixpt verify`; the output block is all it printed.
+  `fixpt verify` uses z3 when it finds one, and chapter 11 shows what it
+  says with z3 (`pip install z3-solver`).
 - An error's place in its file (`job.fx:3:14:`) is left out of the book.
 - The book shows an expression as `: type ! effect` and then its value
   on the next line. Fixpt at `1ecf96b` prints `value : type ! effect` on

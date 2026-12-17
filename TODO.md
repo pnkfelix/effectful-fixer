@@ -29,65 +29,20 @@ whole to `DONE.md`; nothing finished stays here.
 
 ## Chapters to write
 
-### "The Fine Print": contracts and specifications
+### After "The Fine Print"
 
-A new chapter after `par` and before the laws (the laws page becomes
-12, and the pagers, `index.html` and the README's table follow). The
-author: contracts and specifications are "near and dear to my heart".
+Chapter 11 is written (see `DONE.md`). Left from it:
 
-What was tried, against Fixpt `1ecf96b`, 2026-12-17, with one small file
-run three ways (no SMT solver in the container):
-
-```
-(define bad (-> ((x : int)) int (ensures r (<= 0 r)))
-  (lambda (x) (if (< x 0) x (- 0 x))))
-(define good (-> ((x : int)) int (ensures r (<= 0 r)))
-  (lambda (x) (if (< x 0) (- 0 x) x)))
-(define share (-> ((loot : int) (n : int)) int (requires (< 0 n)))
-  (lambda (loot n) (quotient loot n)))
-(good -5)
-(bad 5)
-(share 500 0)
-```
-
-- **A type can carry a contract.** `(ensures r (<= 0 r))` and
-  `(requires (< 0 n))` check, and Fixpt prints them back in the type.
-- **`fixpt eval` carries the contract and does not enforce it.** `(bad 5)`
-  gave `-5`; `(share 500 0)` failed only with "division by zero".
-- **`fixpt test` finds counterexamples by running.** "bad: 2 inputs, 2
-  taken; a counterexample: its ensures does not hold, for x = 1: the
-  result is -1"; "good: 100 inputs, 100 taken; no counterexample"; and
-  "(share 500 0): a counterexample: the requires of share does not hold".
-- **`fixpt verify` proves.** "`good`: verified (8 obligations proved)";
-  "`bad`: not verified", naming the two branches; the top-level
-  `(share 500 0)` not proved, "the callee's requires". Without z3 (or
-  `FIXPT_SMT`) what the built-in prover cannot settle is "not proved",
-  neither proved nor shown false; the chapter must say which it shows.
-
-The thread to pull: a proposition may call a procedure only if it is
-`pure`, and `pure` asks that it end. So the specification language
-rests on chapters 1 and 3: a procedure that may look, write or spin
-cannot stand as a function in a contract. This is the strongest answer
-to "why work so hard for `pure` without `spin`".
-
-The order of the chapter:
-
-1. A promise the type cannot yet make: the wrong absolute value, `int`
-   to `int`, accepted.
-2. `ensures` and `requires`; `eval` carries them and does not check.
-3. `fixpt test`: a counterexample found by running.
-4. `fixpt verify`: a proof, and a proof that fails.
-5. `assert` and `assume` inside a body (a *harness*: a procedure of
-   `unit` result that asserts what it tests).
-6. Procedures inside propositions (*logic functions*, e.g. `sorted?`),
-   and why they must be pure and end. Fixpt's doc has `insert` keeping a
-   list sorted, and a "not inductive" report worth showing.
-7. (Tabled with predicate types, below: what a test proves.)
-
-Needed first: `tools/check.py` runs only `fixpt eval`. A frame must be
-able to say it is run with `test`, or `verify NAME …` (say
-`<pre class="fx" data-cmd="verify good">`), its output compared whole,
-and the type-first rewriting left off for it.
+- `notes/friction-contracts.md` is for the owner to read; what is worth
+  asking of Fixpt goes to its `docs/requests/`.
+- Not in the chapter: `assume`; a logic function over a list (Fixpt's
+  `sorted?` and `insert`, where the proof of `insert` "knows too little
+  of a call"); contracts with `poly` and with `allof`; behavioural
+  subtyping on the `ensures` side (only `requires` is shown).
+- The chapter ends at the edge the author cares most about: a contract
+  cannot speak of a cell. Rep invariants and abstraction functions are
+  next tried through modules (`define-generative` with seal and
+  unseal), below.
 
 ### Modules: a type nobody outside can see into
 

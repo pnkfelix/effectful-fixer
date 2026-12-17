@@ -4,6 +4,19 @@ Finished items, moved here whole from `TODO.md`, newest first.
 
 ## 2026-12-17
 
+- **"The Fine Print", chapter 11: contracts.** `ensures` and `requires`
+  carried in a type and not read by running; `fixpt test` and `fixpt
+  verify` as the two readers; whose job each clause is (the thirteenth
+  law); a procedure standing in for another, refused by the type checker
+  when it requires more; a proof that leans on a callee whose contract
+  is false; a procedure that never returns and so ensures anything, and
+  why the type's `spin` is what saves it (the fourteenth law); a
+  procedure called in a contract, which must be `pure`; proved, false
+  and not proved; that a contract cannot speak of a cell; `assert` in a
+  harness. The laws page is now 12. `tools/check.py` runs a frame with
+  `data-cmd="test"` or `data-cmd="verify NAME…"`, and `data-fresh`
+  starts a chapter's definitions over. What got in the way is in
+  `notes/friction-contracts.md`.
 - **Description functions.** Chapter 6 ends with `dlambda` and the arrow
   kinds: an effect family `rw`, a type function `change`, kind errors,
   the short form `(define-type (pile (a type)) …)`, a procedure

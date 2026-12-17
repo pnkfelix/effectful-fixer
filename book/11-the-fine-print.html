@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11. The Fine Print — The Effectful Fixer</title>
+<link rel="stylesheet" href="book.css">
+<script src="book.js" defer></script>
+</head>
+<body>
+<main>
+<nav class="pager"><a href="10-all-at-once.html">&larr; 10. All at Once</a><a href="../index.html">Contents</a><a href="12-the-laws.html">The Laws &rarr;</a></nav>
+<h1>11. The Fine Print</h1>
+
+<section class="frame">
+  <div class="q">
+    <p>The fence keeps a book of what each mark owes. Nobody owes less than nothing.</p>
+    <pre class="fx">(define owed (-&gt; (int) int)
+  (lambda (x) (if (&lt; x 0) x x)))
+(owed -5)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">owed : (subr pure (int) int) ! pure
+: int ! (read (globals owed))
+-5</pre>
+    <p>The type is kept: an <code>int</code> went in and an <code>int</code> came out.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is the fence happy?</p>
+  </div>
+  <div class="a">
+    <p>No. The type said what sort of thing comes back. It did not say which.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can a type say more?</p>
+    <pre class="fx" data-fresh data-keep>(define owed
+  (-&gt; ((x : int)) int (ensures r (&lt;= 0 r)))
+  (lambda (x) (if (&lt; x 0) x x)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">owed : (subr pure ((x : int)) int (ensures r (&lt;= 0 r))) ! pure</pre>
+    <p>It can carry fine print. The argument is given a name, <code>x</code>; the result is given a name, <code>r</code>; and <code>ensures</code> says what will be so of them when the procedure returns.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>It was accepted. Is the body not still wrong?</p>
+    <pre class="fx">(owed -5)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals owed))
+-5</pre>
+    <p>It is still wrong, and it still hands back <code>-5</code>. Running a program checks its types and its effects. The fine print is carried, and nobody has read it yet.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Who reads it?</p>
+    <pre class="fx" data-cmd="test"></pre>
+  </div>
+  <div class="a">
+    <pre class="out">owed: 3 inputs, 3 taken; a counterexample: its ensures does not hold, for x = -1: the result is -1</pre>
+    <p><code>fixpt test</code>. It makes up arguments of the right type, calls the procedure, and looks at what came back. The third one it tried was enough.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is there another reader?</p>
+    <pre class="fx" data-cmd="verify owed"></pre>
+  </div>
+  <div class="a">
+    <pre class="out">`owed`: not verified
+  at `x`: the ensures: false: with x = -1, the result is -1
+0 of 1 words verified</pre>
+    <p><code>fixpt verify</code>. It runs nothing. It reads the body and tries to prove the fine print for every argument there could be. Here it found one for which it is false. (A <em>word</em> is its name for a procedure it has compiled.)</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Mend it.</p>
+    <pre class="fx" data-fresh data-keep>(define owed
+  (-&gt; ((x : int)) int (ensures r (&lt;= 0 r)))
+  (lambda (x) (if (&lt; x 0) (- 0 x) x)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">owed : (subr pure ((x : int)) int (ensures r (&lt;= 0 r))) ! pure</pre>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What does the first reader say now?</p>
+    <pre class="fx" data-cmd="test"></pre>
+  </div>
+  <div class="a">
+    <pre class="out">owed: 100 inputs, 100 taken; no counterexample</pre>
+    <p>A hundred tries, and none against it. That is a hundred, not all.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And the second?</p>
+    <pre class="fx" data-cmd="verify owed"></pre>
+  </div>
+  <div class="a">
+    <pre class="out">`owed`: verified (8 obligations proved)
+1 of 1 words verified</pre>
+    <p>That is all of them.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>The take is shared out among the crew. How many is the crew?</p>
+    <pre class="fx" data-keep>(define share
+  (-&gt; ((take : int) (n : int)) int (requires (&lt; 0 n)))
+  (lambda (take n) (quotient take n)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">share : (subr pure ((take : int) (n : int)) int (requires (&lt; 0 n))) ! pure</pre>
+    <p>More than none, or there is no sharing. <code>requires</code> says what must be so of the arguments before the call.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And if we call it with no crew?</p>
+    <pre class="fx">(share 100 0)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals share))
+! evaluation failed: division by zero</pre>
+    <p>Running does not read the fine print, so the call is made and the division fails. The type and the effect were printed first, and they were true as far as they went.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What does the first reader make of <code>share</code>?</p>
+    <pre class="fx" data-cmd="test"></pre>
+  </div>
+  <div class="a">
+    <pre class="out">owed: 100 inputs, 100 taken; no counterexample
+share: 100 inputs, 52 taken; no counterexample</pre>
+    <p>It made up a hundred pairs of arguments and took fifty-two: the ones that kept the <code>requires</code>. To call with the others would be the caller's mistake, and says nothing about <code>share</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Whose job is it to keep a <code>requires</code>?</p>
+    <pre class="fx" data-cmd="verify split">(define* split
+  (-&gt; ((take : int) (n : int)) int)
+  (lambda (take n) (share take n)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">`split`: not verified
+  at `(share take n)`: the callee's requires: false: with take = 0, n = 0, the requires of share does not hold
+0 of 1 words verified</pre>
+    <p>The caller's. Here is a caller that does not, and the second reader says so.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How can <code>split</code> keep it?</p>
+    <pre class="fx" data-cmd="verify split">(define* split
+  (-&gt; ((take : int) (n : int)) int)
+  (lambda (take n)
+    (if (&lt; 0 n) (share take n) 0)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">`split`: verified (7 obligations proved)
+1 of 1 words verified</pre>
+    <p>By looking first.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Or?</p>
+    <pre class="fx" data-cmd="verify split">(define* split
+  (-&gt; ((take : int) (n : int)) int (requires (&lt; 1 n)))
+  (lambda (take n) (share take n)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">`split`: verified (4 obligations proved)
+1 of 1 words verified</pre>
+    <p>By requiring as much, or more, of its own caller. The job is passed up, and is still somebody's.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Thirteenth Law</h2>
+  <p>What a procedure requires, its caller must see to.<br>
+    What it ensures, its body must see to.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>A procedure can be handed to another. Does the fine print go with it?</p>
+    <pre class="fx" data-keep>(define hire
+  (-&gt; ((f : (-&gt; ((x : int)) int
+              (requires (&lt; 0 x))
+              (ensures r (&lt;= 0 r)))))
+      int)
+  (lambda (f) (f 7)))
+(hire owed)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">hire : (subr pure ((subr pure ((x : int)) int (requires (&lt; 0 x)) (ensures r (&lt;= 0 r)))) int) ! pure
+: int ! (read (globals hire owed))
+7</pre>
+    <p>It does. <code>hire</code> will call <code>f</code> with a number more than nothing, and counts on a result no less than nothing. <code>owed</code> requires nothing at all and ensures as much, so it will do.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And one that requires more than <code>hire</code> will see to?</p>
+    <pre class="fx">(define picky
+  (-&gt; ((x : int)) int
+      (requires (&lt; 10 x))
+      (ensures r (&lt;= 0 r)))
+  (lambda (x) x))
+(hire picky)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">picky : (subr pure ((x : int)) int (requires (&lt; 10 x)) (ensures r (&lt;= 0 r))) ! pure
+fixpt: argument 1 is a (subr pure ((x : int)) int (requires (&lt; 10 x)) (ensures r (&lt;= 0 r))), where a (subr pure ((x : int)) int (requires (&lt; 0 x)) (ensures r (&lt;= 0 r))) is expected
+  it requires more, or ensures less, than is expected, as far as the prover can tell</pre>
+    <p>Refused, and not by a reader: by the type checker. Where one procedure type must stand for another, the fine print is part of the type, and it is read at once.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So a procedure may stand in for another when?</p>
+  </div>
+  <div class="a">
+    <p>When it requires no more, and ensures no less.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Here is the wrong <code>owed</code> again, and a new procedure that leans on it.</p>
+    <pre class="fx" data-fresh data-keep>(define owed
+  (-&gt; ((x : int)) int (ensures r (&lt;= 0 r)))
+  (lambda (x) (if (&lt; x 0) x x)))
+(define share
+  (-&gt; ((take : int) (n : int)) int (requires (&lt; 0 n)))
+  (lambda (take n) (quotient take n)))
+(define* cut
+  (-&gt; ((take : int) (debt : int)) int)
+  (lambda (take debt)
+    (share take (+ 1 (owed debt)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">owed : (subr pure ((x : int)) int (ensures r (&lt;= 0 r))) ! pure
+share : (subr pure ((take : int) (n : int)) int (requires (&lt; 0 n))) ! pure
+cut : (subr (read (globals owed share)) (int int) int) ! pure</pre>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Does <code>cut</code> keep what <code>share</code> requires?</p>
+    <pre class="fx" data-cmd="verify cut"></pre>
+  </div>
+  <div class="a">
+    <pre class="out">`cut`: verified (7 obligations proved)
+1 of 1 words verified</pre>
+    <p>It is proved. One more than a number no less than nothing is more than nothing.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then this is safe.</p>
+    <pre class="fx">(cut 100 -1)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals cut owed share))
+! evaluation failed: division by zero</pre>
+    <p>It is not.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But it was verified!</p>
+    <pre class="fx" data-cmd="verify cut owed"></pre>
+  </div>
+  <div class="a">
+    <pre class="out">`cut`: verified (7 obligations proved)
+`owed`: not verified
+  at `x`: the ensures: false: with x = -1, the result is -1
+1 of 2 words verified</pre>
+    <p><code>cut</code> was. Its proof took <code>owed</code> at its word, and never looked inside it. <code>owed</code>'s word is not good, and the reader that was asked about <code>owed</code> said so.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is a proof of one procedure worth?</p>
+  </div>
+  <div class="a">
+    <p>As much as the fine print of everything it calls. Ask about all of them.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Here is a procedure that ensures a result less than nothing. What does it return?</p>
+    <pre class="fx" data-fresh data-keep>(define wait
+  (subr spin ((n : int)) int (ensures r (&lt; r 0)))
+  (letrec ((go (subr spin ((k : int)) int
+                     (ensures r (&lt; r 0)))
+             (lambda (k) (go k))))
+    go))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">wait : (subr spin ((n : int)) int (ensures r (&lt; r 0))) ! pure</pre>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Nothing. It never returns. Can that be verified?</p>
+    <pre class="fx" data-cmd="verify"></pre>
+  </div>
+  <div class="a">
+    <pre class="out">`go@172`: verified (2 obligations proved)
+`program`: verified (1 obligations proved)
+2 of 2 words verified</pre>
+    <p>It can, and it is; <code>go</code> is the procedure that <code>wait</code> names. <code>ensures</code> says what is so <em>when</em> the procedure returns. This one keeps its word by never coming back.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is that not a cheat?</p>
+  </div>
+  <div class="a">
+    <p>It would be, if the type hid it. Read the type again: it says <code>spin</code>. Chapter 3 said that a procedure whose effect has no <code>spin</code> in it comes back. The fine print says what it comes back with. It takes both to know that an answer is on its way and is the right one.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Fourteenth Law</h2>
+  <p>An <code>ensures</code> speaks of the return, and promises none.<br>
+    Only an effect without <code>spin</code> promises the return.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>May the fine print call a procedure of ours?</p>
+    <pre class="fx" data-fresh data-keep>(define near?
+  (-&gt; ((a : int) (b : int)) bool)
+  (lambda (a b) (if (&lt;= a (+ b 1)) (&lt;= b (+ a 1)) #f)))
+(define half
+  (-&gt; ((n : int)) int (ensures r (near? (+ r r) n)))
+  (lambda (n) (quotient n 2)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">near? : (subr pure (int int) bool) ! pure
+half : (subr pure ((n : int)) int (ensures r (near? (+ r r) n))) ! pure</pre>
+    <p>It may. Here it calls <code>near?</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is it kept?</p>
+    <pre class="fx" data-cmd="test"></pre>
+  </div>
+  <div class="a">
+    <pre class="out">near?: 100 inputs, 100 taken; no counterexample
+half: 100 inputs, 100 taken; no counterexample</pre>
+    <p>A hundred times out of a hundred.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And for all of them?</p>
+    <pre class="fx" data-cmd="verify half"></pre>
+  </div>
+  <div class="a">
+    <pre class="out">`half`: not verified
+  at `(quotient n 2)`: the ensures: not proved. The SMT solver finds it does not follow when v1 = 0, (slot 0) = 2, but run, it holds for n = 2: the proof lacks a fact the run has.
+0 of 1 words verified</pre>
+    <p>Not proved. That is not the same as false, and the report is careful to say so: the case the prover could not rule out is one that, run, comes out right. The prover knows less about <code>quotient</code> than the machine does.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So the second reader has three things to say?</p>
+  </div>
+  <div class="a">
+    <p>Proved; false, with the arguments that show it; and not proved, which is nobody's fault yet.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>May it call one that may not come back?</p>
+    <pre class="fx">(define sure?
+  (subr spin ((a : int)) bool)
+  (letrec ((go (subr spin (int) bool)
+             (lambda (k) (go k))))
+    go))
+(define keep
+  (-&gt; ((n : int)) int (ensures r (sure? r)))
+  (lambda (n) n))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">sure? : (subr spin (int) bool) ! pure
+fixpt: `sure?` is called in a specification, so must be `pure`</pre>
+    <p>No. A promise that might never finish being read is no promise. And so no <code>spin</code>, for the same reason as ever.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>May it call one that looks in the vault?</p>
+    <pre class="fx">(define stash (ref int @vault) (new 500))
+(define* full?
+  (subr (read @vault) ((a : int)) bool)
+  (lambda (a) (&lt;= a (get stash))))
+(define keep
+  (-&gt; ((n : int)) int (ensures r (full? r)))
+  (lambda (n) n))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">stash : (ref int @vault) ! (alloc @vault)
+full? : (subr (maxeff (read @vault) (read (globals stash))) (int) bool) ! pure
+fixpt: `full?` is called in a specification, so must be `pure`</pre>
+    <p>No. What is in the vault tomorrow is not what is in it today, and fine print that changed its mind would be worth nothing. A procedure called there must be <code>pure</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then can the fine print say what a procedure leaves in the vault?</p>
+    <pre class="fx">(define stash (ref int @vault) (new 0))
+(define* fill!
+  (subr (write @vault) ((n : int)) unit
+        (ensures r (= (get stash) n)))
+  (lambda (n) (set stash n)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">stash : (ref int @vault) ! (alloc @vault)
+fixpt: `stash` names no parameter or result here</pre>
+    <p>Not yet. It may speak of the arguments and the result, and of nothing else.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So what tells us about the vault?</p>
+  </div>
+  <div class="a">
+    <p>The effect. <code>(write @vault)</code> says the stash may be changed; nothing yet says to what. Types say what sort; effects say what may be done; fine print says which, of values. For what is in a cell, we are still taking the crew's word.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>One more thing. Something that should hold of two procedures together, and belongs in the type of neither?</p>
+    <pre class="fx" data-fresh data-keep>(define owed
+  (-&gt; ((x : int)) int (ensures r (&lt;= 0 r)))
+  (lambda (x) (if (&lt; x 0) (- 0 x) x)))
+(define* settled
+  (-&gt; ((x : int)) unit)
+  (lambda (x)
+    (assert (= (owed (owed x)) (owed x)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">owed : (subr pure ((x : int)) int (ensures r (&lt;= 0 r))) ! pure
+settled : (subr (read (globals owed)) (int) unit) ! pure</pre>
+    <p>Write it down as a procedure that returns nothing, and <code>assert</code> it. Owing is owing: do it twice and nothing changes.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Who checks an <code>assert</code>?</p>
+    <pre class="fx" data-cmd="test"></pre>
+  </div>
+  <div class="a">
+    <pre class="out">owed: 100 inputs, 100 taken; no counterexample
+settled: 100 inputs, 100 taken; no counterexample</pre>
+    <p>The first reader calls it with made-up arguments, like any other.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And the second?</p>
+    <pre class="fx" data-cmd="verify settled"></pre>
+  </div>
+  <div class="a">
+    <pre class="out">`settled`: verified (8 obligations proved, 1 of them by the SMT solver)
+1 of 1 words verified</pre>
+    <p>Proved, for every <code>x</code>, from the body of <code>settled</code> and the fine print of <code>owed</code>.</p>
+  </div>
+</section>
+
+<nav class="pager"><a href="10-all-at-once.html">&larr; 10. All at Once</a><a href="../index.html">Contents</a><a href="12-the-laws.html">The Laws &rarr;</a></nav>
+</main>
+</body>
+</html>

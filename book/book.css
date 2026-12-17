@@ -61,3 +61,7 @@ pre.shell { background: none; border: 1px solid var(--rule); }
    said of each, so that the two stand level. */
 pre .row { display: block; }
 pre .row + .row { margin-top: .5em; padding-top: .5em; border-top: 1px dashed var(--rule); }
+
+/* A program given to `fixpt test` or `fixpt verify`, not run. */
+pre.fx[data-cmd]::before { content: "$ fixpt " attr(data-cmd); display: block; opacity: .6; }
+pre.fx[data-cmd]:not(:empty)::before { margin-bottom: .4em; }

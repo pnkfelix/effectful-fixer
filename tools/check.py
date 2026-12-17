@@ -7,7 +7,12 @@ In a chapter, `<pre class="fx">` is a program, and it is run. With
 `data-keep` it then stays defined for the rest of its chapter; with
 `data-no-run` it is shown and not run. The `<pre class="out">` that
 follows a program that was run is what running it printed; `--fix`
-rewrites it.
+rewrites it. `data-fresh` forgets what the chapter has kept so far.
+
+With `data-cmd="test"` or `data-cmd="verify NAME…"` the program (what is
+kept, and this) is given to `fixpt test` or `fixpt verify` instead, and
+the output block is all that printed. `fixpt verify` asks z3 where it
+finds one, and the book's reports are those it gives with z3 found.
 
 FIXPT names the `fixpt` binary (default: `fixpt` on the PATH).
 
@@ -20,6 +25,8 @@ import glob, html, os, re, subprocess, sys, tempfile
 
 FIXPT = os.environ.get("FIXPT", "fixpt")
 LOC = re.compile(r"^(fixpt: )\S+?\.fx:\d+:\d+: ")
+AT = re.compile(r"\bat \S+?\.fx:\d+:\d+, ")
+CMD = re.compile(r'data-cmd="([^"]*)"')
 PRE = re.compile(r'<pre class="(fx|out)"([^>]*)>(.*?)</pre>', re.S)
 
 
@@ -70,7 +77,7 @@ def type_first(program, lines):
     """`value : T ! E` as `: T ! E` and then the value, for each expression."""
     todo, out = [n for n in forms(program) if n != 0], []
     for line in lines:
-        if line.startswith(("fixpt:", "! ", ";")) or not todo:
+        if line.startswith(("fixpt:", "! ", ";", "  ")) or not todo:
             out.append(line)
         elif todo[0] is not None:
             todo[0] -= 1
@@ -98,12 +105,14 @@ def run(program):
     return type_first(program, lines) if OLD else lines
 
 
-def run1(program):
+def run1(program, cmd="eval"):
+    """What `fixpt CMD example.fx ARG…` prints, without its places."""
+    cmd, *names = cmd.split()
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(d, "example.fx"), "w") as f:
             f.write(program)
-        p = subprocess.run([FIXPT, "eval", "example.fx"], cwd=d, capture_output=True, text=True, timeout=300)
-    lines = [LOC.sub(r"\1", l.rstrip()) for l in (p.stdout + p.stderr).split("\n")]
+        p = subprocess.run([FIXPT, cmd, "example.fx"] + names, cwd=d, capture_output=True, text=True, timeout=300)
+    lines = [AT.sub("at ", LOC.sub(r"\1", l.rstrip())) for l in (p.stdout + p.stderr).split("\n")]
     while lines and not lines[-1]:
         lines.pop()
     return lines
@@ -124,14 +133,20 @@ def check(path, fix):
     for n, m in enumerate(pres):
         if m.group(1) != "fx" or "data-no-run" in m.group(2):
             continue
+        if "data-fresh" in m.group(2):
+            prelude, prelude_out = "", 0
         program = prelude + html.unescape(m.group(3)) + "\n"
-        lines = run(program)
-        # An error found before anything ran comes with none of the
-        # earlier forms' lines before it.
-        early = [k for k, l in enumerate(lines[:prelude_out]) if l.startswith("fixpt:")]
-        actual = lines[early[0]:] if early else lines[prelude_out:]
-        if "data-keep" in m.group(2):
-            prelude, prelude_out = program, prelude_out + len(actual)
+        cmd = CMD.search(m.group(2))
+        if not cmd or "data-keep" in m.group(2):
+            lines = run(program)
+            # An error found before anything ran comes with none of the
+            # earlier forms' lines before it.
+            early = [k for k, l in enumerate(lines[:prelude_out]) if l.startswith("fixpt:")]
+            actual = lines[early[0]:] if early else lines[prelude_out:]
+            if "data-keep" in m.group(2):
+                prelude, prelude_out = program, prelude_out + len(actual)
+        if cmd:
+            actual = run1(program, cmd.group(1))  # all of it, as printed
         nxt = pres[n + 1] if n + 1 < len(pres) else None
         if nxt and nxt.group(1) == "out":
             expected = html.unescape(nxt.group(3)).split("\n")
@@ -141,7 +156,7 @@ def check(path, fix):
                 else:
                     failures += 1
                     print(f"{path}:{line_of(m)}: prints\n  " + "\n  ".join(actual) + "\nwhere the book says\n  " + "\n  ".join(expected))
-        elif any(l.startswith("fixpt:") or l.startswith("!") for l in actual):
+        elif not cmd and any(l.startswith("fixpt:") or l.startswith("!") for l in actual):
             failures += 1
             print(f"{path}:{line_of(m)}: fails, and the book shows no output:\n  " + "\n  ".join(actual))
     for first, last, new in reversed(edits):
