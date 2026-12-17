@@ -64,7 +64,8 @@
     <pre class="fx">(get stash)</pre>
   </div>
   <div class="a">
-    <pre class="out">0 : int ! (maxeff (read @vault) (read (globals stash)))</pre>
+    <pre class="out">: int ! (maxeff (read @vault) (read (globals stash)))
+0</pre>
     <p><code>0</code>. <code>get</code> looks inside a cell.</p>
   </div>
 </section>
@@ -84,7 +85,8 @@
     <pre class="fx" data-keep>(set stash 500)</pre>
   </div>
   <div class="a">
-    <pre class="out">#u : unit ! (maxeff (write @vault) (read (globals stash)))</pre>
+    <pre class="out">: unit ! (maxeff (write @vault) (read (globals stash)))
+#u</pre>
     <p>Done.</p>
   </div>
 </section>
@@ -122,7 +124,8 @@
     <pre class="fx">(get stash)</pre>
   </div>
   <div class="a">
-    <pre class="out">500 : int ! (maxeff (read @vault) (read (globals stash)))</pre>
+    <pre class="out">: int ! (maxeff (read @vault) (read (globals stash)))
+500</pre>
     <p><code>500</code>.</p>
   </div>
 </section>
@@ -199,7 +202,8 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
     <pre class="fx">(balance)</pre>
   </div>
   <div class="a">
-    <pre class="out">500 : int ! (maxeff (read @vault) (read (globals balance stash)))</pre>
+    <pre class="out">: int ! (maxeff (read @vault) (read (globals balance stash)))
+500</pre>
     <p><code>500</code>. Now the <code>(read @vault)</code> is paid.</p>
   </div>
 </section>
@@ -210,7 +214,8 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
     <pre class="fx">(begin (deposit! 100) (deposit! 100) (balance))</pre>
   </div>
   <div class="a">
-    <pre class="out">700 : int ! (maxeff (read @vault) (write @vault) (read (globals balance deposit! stash)))</pre>
+    <pre class="out">: int ! (maxeff (read @vault) (write @vault) (read (globals balance deposit! stash)))
+700</pre>
     <p>With <code>begin</code>. It does each in order and gives the value of the last. Its effect is everything any of them took.</p>
   </div>
 </section>
@@ -250,7 +255,8 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
     <pre class="fx">(set till (+ (get till) 5))</pre>
   </div>
   <div class="a">
-    <pre class="out">#u : unit ! (maxeff (read @till) (write @till) (read (globals till)))</pre>
+    <pre class="out">: unit ! (maxeff (read @till) (write @till) (read (globals till)))
+#u</pre>
     <p>It reads and writes <code>@till</code>. It says nothing about <code>@vault</code>, because it did nothing there.</p>
   </div>
 </section>
@@ -281,7 +287,8 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
   </div>
   <div class="a">
     <pre class="out">decoy : (ref int @vault) ! (alloc @vault)
-#u : unit ! (maxeff (write @vault) (read (globals decoy)))</pre>
+: unit ! (maxeff (write @vault) (read (globals decoy)))
+#u</pre>
     <p>As many as we like. The effect <code>(write @vault)</code> says <em>some</em> cell at <code>@vault</code> was written. It does not say which.</p>
   </div>
 </section>
@@ -301,7 +308,8 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
     <pre class="fx">(new 0)</pre>
   </div>
   <div class="a">
-    <pre class="out">#&lt;box 0&gt; : (ref int @r.1) ! (alloc @r.1)</pre>
+    <pre class="out">: (ref int @r.1) ! (alloc @r.1)
+#&lt;box 0&gt;</pre>
     <p>FX-26 makes up a region for it, here <code>@r.1</code>, shared with nothing. To choose, say <code>(the (ref int @vault) (new 0))</code>, or give the definition a type as we did for <code>stash</code>.</p>
   </div>
 </section>
@@ -322,8 +330,10 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
   </div>
   <div class="a">
     <pre class="out">roster : (ref (listof symbol acyclic) @vault) ! (alloc @vault)
-#u : unit ! (maxeff (read @vault) (write @vault) (read (globals roster)))
-(driver fixer) : (listof symbol acyclic) ! (maxeff (read @vault) (read (globals roster)))</pre>
+: unit ! (maxeff (read @vault) (write @vault) (read (globals roster)))
+#u
+: (listof symbol acyclic) ! (maxeff (read @vault) (read (globals roster)))
+(driver fixer)</pre>
     <p>It can hold anything with a type. Notice what changed: the cell. The old list <code>(fixer)</code> is still an <code>acyclic</code> list, exactly as it was, and now it is the rest of a new one.</p>
   </div>
 </section>
@@ -337,7 +347,8 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
   </div>
   <div class="a">
     <pre class="out">fresh-cell : (subr (alloc @vault) () (ref int @vault)) ! pure
-#&lt;box 0&gt; : (ref int @vault) ! (maxeff (alloc @vault) (read (globals fresh-cell)))</pre>
+: (ref int @vault) ! (maxeff (alloc @vault) (read (globals fresh-cell)))
+#&lt;box 0&gt;</pre>
     <p>Yes, and its type must say <code>(alloc @vault)</code>. Each call makes another.</p>
   </div>
 </section>
@@ -392,8 +403,10 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
 (tick)</pre>
   </div>
   <div class="a">
-    <pre class="out">1 : int ! (maxeff (read @m) (write @m) (read (globals tick)))
-2 : int ! (maxeff (read @m) (write @m) (read (globals tick)))</pre>
+    <pre class="out">: int ! (maxeff (read @m) (write @m) (read (globals tick)))
+1
+: int ! (maxeff (read @m) (write @m) (read (globals tick)))
+2</pre>
     <p><code>1</code>, and then <code>2</code>. The same call, twice, and two answers. The type of <code>tick</code> said that might happen: it writes.</p>
   </div>
 </section>
@@ -407,8 +420,10 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
   </div>
   <div class="a">
     <pre class="out">tock : (subr (maxeff (read @m) (write @m)) () int) ! (maxeff (alloc @m) (read (globals make-meter)))
-1 : int ! (maxeff (read @m) (write @m) (read (globals tock)))
-3 : int ! (maxeff (read @m) (write @m) (read (globals tick)))</pre>
+: int ! (maxeff (read @m) (write @m) (read (globals tock)))
+1
+: int ! (maxeff (read @m) (write @m) (read (globals tick)))
+3</pre>
     <p>No. <code>tock</code> starts from <code>1</code>, and <code>tick</code>, called twice already, says <code>3</code>. Two cells.</p>
   </div>
 </section>

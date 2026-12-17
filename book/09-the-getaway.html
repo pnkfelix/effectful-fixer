@@ -44,7 +44,8 @@
     <pre class="fx">(+ 1 (cwcc (lambda (k) 41)))</pre>
   </div>
   <div class="a">
-    <pre class="out">42 : int ! pure</pre>
+    <pre class="out">: int ! pure
+42</pre>
     <p><code>cwcc</code> calls the procedure we give it, and hands it the continuation, as <code>k</code>. Here we took <code>k</code> and did nothing with it. <code>41</code> came back in the usual way.</p>
   </div>
 </section>
@@ -55,7 +56,8 @@
     <pre class="fx">(+ 1 (cwcc (lambda (k) (k 41))))</pre>
   </div>
   <div class="a">
-    <pre class="out">42 : int ! pure</pre>
+    <pre class="out">: int ! pure
+42</pre>
     <p><code>(k 41)</code> says: give <code>41</code> to whatever was waiting. What was waiting was <code>(+ 1 …)</code>. So, <code>42</code>.</p>
   </div>
 </section>
@@ -74,7 +76,8 @@
     <pre class="fx">(+ 1 (cwcc (lambda (k) (* 1000 (k 41)))))</pre>
   </div>
   <div class="a">
-    <pre class="out">42 : int ! pure</pre>
+    <pre class="out">: int ! pure
+42</pre>
     <p><code>42</code>. Not <code>41001</code>.</p>
   </div>
 </section>
@@ -172,8 +175,10 @@
 (early -3)</pre>
   </div>
   <div class="a">
-    <pre class="out">42 : int ! (read (globals early))
-0 : int ! (read (globals early))</pre>
+    <pre class="out">: int ! (read (globals early))
+42
+: int ! (read (globals early))
+0</pre>
     <p>Either way, to the caller, a procedure took an <code>int</code> and gave an <code>int</code>.</p>
   </div>
 </section>
@@ -265,8 +270,10 @@ n : int ! (maxeff (write @hall) (comefrom @e) spin (read (globals door)))</pre>
   </div>
   <div class="a">
     <pre class="out">audit : (subr pure ((listof int acyclic)) int) ! pure
-500 : int ! (read (globals audit))
--1 : int ! (read (globals audit))</pre>
+: int ! (read (globals audit))
+500
+: int ! (read (globals audit))
+-1</pre>
     <p>Slowly, from the outside in.</p>
   </div>
 </section>
@@ -351,7 +358,7 @@ n : int ! (maxeff (write @hall) (comefrom @e) spin (read (globals door)))</pre>
   </div>
   <div class="a">
     <pre class="out">exit : (escape-tag int symbol @street) ! (alloc @street)
- : void ! (maxeff (goto @street) (read (globals exit)))
+: void ! (maxeff (goto @street) (read (globals exit)))
 ! evaluation failed: abort: no prompt for this tag</pre>
     <p>Then there is nowhere to go, and the run fails. But look: the effect said <code>(goto @street)</code> before it ever ran. Nothing had masked it, and it was there to be read.</p>
   </div>
@@ -411,8 +418,10 @@ n : int ! (maxeff (write @hall) (comefrom @e) spin (read (globals door)))</pre>
 (briefing (list 'ozzie 'mole 'vera))</pre>
   </div>
   <div class="a">
-    <pre class="out">all-clear : symbol ! (read (globals briefing vet))
-call-it-off : symbol ! (read (globals briefing vet))</pre>
+    <pre class="out">: symbol ! (read (globals briefing vet))
+all-clear
+: symbol ! (read (globals briefing vet))
+call-it-off</pre>
     <p>All clear; and then not.</p>
   </div>
 </section>
@@ -423,7 +432,7 @@ call-it-off : symbol ! (read (globals briefing vet))</pre>
     <pre class="fx">(+ 1 (error "the alarm went off"))</pre>
   </div>
   <div class="a">
-    <pre class="out"> : int ! pure
+    <pre class="out">: int ! pure
 ! evaluation failed: the alarm went off</pre>
     <p>No. <code>error</code> stops the whole run, and its effect is <code>pure</code>. FX-26 tracks what a program may do to what is still standing. After an <code>error</code>, nothing is.</p>
   </div>

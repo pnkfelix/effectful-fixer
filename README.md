@@ -70,6 +70,13 @@ ok
   each chapter starts afresh.
 - `<pre class="fx" data-no-run>` is shown and not run.
 - An error's place in its file (`job.fx:3:14:`) is left out of the book.
+- The book shows an expression as `: type ! effect` and then its value
+  on the next line. Fixpt at `1ecf96b` prints `value : type ! effect` on
+  one line; it has been asked to change
+  (`docs/requests/eval-type-and-effect-first.md` in Fixpt), and until
+  it does `tools/check.py` rewrites its lines before comparing. The
+  checker looks at what Fixpt prints for `5` to decide, so it needs no
+  change when Fixpt does.
 - `tools/check.py --fix` rewrites the `out` blocks from what Fixpt prints
   now. Read the difference before keeping it: the prose around a block
   says what the block shows.

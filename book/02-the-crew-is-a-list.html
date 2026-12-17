@@ -17,7 +17,8 @@
     <pre class="fx">(list 'driver 'fixer 'lookout)</pre>
   </div>
   <div class="a">
-    <pre class="out">(driver fixer lookout) : (listof symbol acyclic) ! pure</pre>
+    <pre class="out">: (listof symbol acyclic) ! pure
+(driver fixer lookout)</pre>
     <p>A driver, a fixer and a lookout: a <em>list</em> of three symbols.</p>
   </div>
 </section>
@@ -58,7 +59,8 @@
     <pre class="fx">(car crew)</pre>
   </div>
   <div class="a">
-    <pre class="out">driver : symbol ! (read (globals crew))</pre>
+    <pre class="out">: symbol ! (read (globals crew))
+driver</pre>
     <p>The <code>driver</code>. <code>car</code> gives the first member of a list.</p>
   </div>
 </section>
@@ -69,7 +71,8 @@
     <pre class="fx">(cdr crew)</pre>
   </div>
   <div class="a">
-    <pre class="out">(fixer lookout) : (listof symbol acyclic) ! (read (globals crew))</pre>
+    <pre class="out">: (listof symbol acyclic) ! (read (globals crew))
+(fixer lookout)</pre>
     <p><code>(fixer lookout)</code>. <code>cdr</code> gives the rest of a list, which is a list again.</p>
   </div>
 </section>
@@ -80,7 +83,8 @@
     <pre class="fx">(car (cdr crew))</pre>
   </div>
   <div class="a">
-    <pre class="out">fixer : symbol ! (read (globals crew))</pre>
+    <pre class="out">: symbol ! (read (globals crew))
+fixer</pre>
     <p>The <code>fixer</code>: the first of the rest.</p>
   </div>
 </section>
@@ -91,7 +95,8 @@
     <pre class="fx">(cdr (cdr (cdr crew)))</pre>
   </div>
   <div class="a">
-    <pre class="out">() : (listof symbol acyclic) ! (read (globals crew))</pre>
+    <pre class="out">: (listof symbol acyclic) ! (read (globals crew))
+()</pre>
     <p><code>()</code>, the list with nobody in it. It is still a <code>(listof symbol acyclic)</code>. An empty crew is a crew.</p>
   </div>
 </section>
@@ -112,8 +117,10 @@
 (null? (cdr (cdr (cdr crew))))</pre>
   </div>
   <div class="a">
-    <pre class="out">#f : bool ! (read (globals crew))
-#t : bool ! (read (globals crew))</pre>
+    <pre class="out">: bool ! (read (globals crew))
+#f
+: bool ! (read (globals crew))
+#t</pre>
     <p>With <code>null?</code>.</p>
   </div>
 </section>
@@ -124,7 +131,8 @@
     <pre class="fx">(cons 'safecracker crew)</pre>
   </div>
   <div class="a">
-    <pre class="out">(safecracker driver fixer lookout) : (pairof symbol (listof symbol acyclic) acyclic) ! (read (globals crew))</pre>
+    <pre class="out">: (pairof symbol (listof symbol acyclic) acyclic) ! (read (globals crew))
+(safecracker driver fixer lookout)</pre>
     <p><code>cons</code> puts one more on the front.</p>
   </div>
 </section>
@@ -144,7 +152,8 @@
     <pre class="fx">(the (listof symbol) (cons 'safecracker crew))</pre>
   </div>
   <div class="a">
-    <pre class="out">(safecracker driver fixer lookout) : (listof symbol acyclic) ! (read (globals crew))</pre>
+    <pre class="out">: (listof symbol acyclic) ! (read (globals crew))
+(safecracker driver fixer lookout)</pre>
     <p>Yes. Knowing more never hurts.</p>
   </div>
 </section>
@@ -156,8 +165,10 @@
 crew</pre>
   </div>
   <div class="a">
-    <pre class="out">(safecracker driver fixer lookout) : (pairof symbol (listof symbol acyclic) acyclic) ! (read (globals crew))
-(driver fixer lookout) : (listof symbol acyclic) ! (read (globals crew))</pre>
+    <pre class="out">: (pairof symbol (listof symbol acyclic) acyclic) ! (read (globals crew))
+(safecracker driver fixer lookout)
+: (listof symbol acyclic) ! (read (globals crew))
+(driver fixer lookout)</pre>
     <p>No. <code>cons</code> made a new pair whose rest <em>is</em> the old crew. The old crew is as it was. Remember the word <code>acyclic</code>: nobody changes this list.</p>
   </div>
 </section>
@@ -168,7 +179,8 @@ crew</pre>
     <pre class="fx">(cons 'fixer nil)</pre>
   </div>
   <div class="a">
-    <pre class="out">(fixer) : (pairof symbol (listof symbol acyclic) acyclic) ! pure</pre>
+    <pre class="out">: (pairof symbol (listof symbol acyclic) acyclic) ! pure
+(fixer)</pre>
     <p>By putting one on the front of <code>nil</code>.</p>
   </div>
 </section>
@@ -179,7 +191,8 @@ crew</pre>
     <pre class="fx">(cons 'driver (cons 'fixer (cons 'lookout nil)))</pre>
   </div>
   <div class="a">
-    <pre class="out">(driver fixer lookout) : (pairof symbol (pairof symbol (pairof symbol (listof symbol acyclic) acyclic) acyclic) acyclic) ! pure</pre>
+    <pre class="out">: (pairof symbol (pairof symbol (pairof symbol (listof symbol acyclic) acyclic) acyclic) acyclic) ! pure
+(driver fixer lookout)</pre>
     <p>Three <code>cons</code>es and a <code>nil</code>. And the type, which forgets nothing, says so: a pair whose rest is a pair whose rest is a pair.</p>
   </div>
 </section>
@@ -218,7 +231,8 @@ crew</pre>
     <pre class="fx">(list crew (list 'inside-man))</pre>
   </div>
   <div class="a">
-    <pre class="out">((driver fixer lookout) (inside-man)) : (listof (listof symbol acyclic) acyclic) ! (read (globals crew))</pre>
+    <pre class="out">: (listof (listof symbol acyclic) acyclic) ! (read (globals crew))
+((driver fixer lookout) (inside-man))</pre>
     <p>Certainly. Read the type from the inside out: a list of lists of symbols.</p>
   </div>
 </section>
@@ -250,7 +264,8 @@ crew</pre>
     <pre class="fx">(second crew)</pre>
   </div>
   <div class="a">
-    <pre class="out">fixer : symbol ! (read (globals crew second))</pre>
+    <pre class="out">: symbol ! (read (globals crew second))
+fixer</pre>
     <p>The <code>fixer</code>.</p>
   </div>
 </section>
@@ -261,7 +276,7 @@ crew</pre>
     <pre class="fx">(second (list 'driver))</pre>
   </div>
   <div class="a">
-    <pre class="out"> : symbol ! (read (globals second))
+    <pre class="out">: symbol ! (read (globals second))
 ! evaluation failed: car or cdr of a non-pair</pre>
     <p>There is no answer.</p>
   </div>
@@ -300,7 +315,8 @@ crew</pre>
     <pre class="fx">(cons 'driver 'fixer)</pre>
   </div>
   <div class="a">
-    <pre class="out">(driver . fixer) : (pairof symbol symbol acyclic) ! pure</pre>
+    <pre class="out">: (pairof symbol symbol acyclic) ! pure
+(driver . fixer)</pre>
     <p>No. It is a pair, but its rest is a <code>symbol</code> and not a list. A pair is only two things, side by side. It is a list when its rest is one.</p>
   </div>
 </section>
@@ -313,9 +329,12 @@ crew</pre>
 (reverse crew)</pre>
   </div>
   <div class="a">
-    <pre class="out">3 : nat ! (read (globals crew))
-(driver fixer lookout inside-man) : (listof symbol acyclic) ! (read (globals crew))
-(lookout fixer driver) : (listof symbol acyclic) ! (read (globals crew))</pre>
+    <pre class="out">: nat ! (read (globals crew))
+3
+: (listof symbol acyclic) ! (read (globals crew))
+(driver fixer lookout inside-man)
+: (listof symbol acyclic) ! (read (globals crew))
+(lookout fixer driver)</pre>
     <p>Counting a list, joining two, and turning one around. They come with FX-26. (A count is a <code>nat</code>: it is never less than nothing.)</p>
   </div>
 </section>

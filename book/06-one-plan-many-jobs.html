@@ -65,8 +65,10 @@ till : (ref int @till) ! (alloc @till)</pre>
 (first cuts)</pre>
   </div>
   <div class="a">
-    <pre class="out">driver : symbol ! (read (globals crew first))
-200 : int ! (read (globals cuts first))</pre>
+    <pre class="out">: symbol ! (read (globals crew first))
+driver
+: int ! (read (globals cuts first))
+200</pre>
     <p>The <code>driver</code>, a <code>symbol</code>; and <code>200</code>, an <code>int</code>.</p>
   </div>
 </section>
@@ -87,8 +89,10 @@ till : (ref int @till) ! (alloc @till)</pre>
 ((proj first int) cuts)</pre>
   </div>
   <div class="a">
-    <pre class="out">#&lt;native-closure 2 fields 0 bytes&gt; : (subr pure ((listof int acyclic)) int) ! (read (globals first))
-200 : int ! (read (globals cuts first))</pre>
+    <pre class="out">: (subr pure ((listof int acyclic)) int) ! (read (globals first))
+#&lt;native-closure 2 fields 0 bytes&gt;
+: int ! (read (globals cuts first))
+200</pre>
     <p>With <code>proj</code>. <code>(proj first int)</code> is <code>first</code> with <code>t</code> settled as <code>int</code>: an ordinary <code>(subr pure ((listof int acyclic)) int)</code>.</p>
   </div>
 </section>
@@ -137,9 +141,12 @@ till : (ref int @till) ! (alloc @till)</pre>
 (count (list crew crew))</pre>
   </div>
   <div class="a">
-    <pre class="out">3 : int ! (read (globals count crew))
-3 : int ! (read (globals count cuts))
-2 : int ! (read (globals count crew))</pre>
+    <pre class="out">: int ! (read (globals count crew))
+3
+: int ! (read (globals count cuts))
+3
+: int ! (read (globals count crew))
+2</pre>
     <p>Three symbols, three <code>int</code>s, two lists of symbols.</p>
   </div>
 </section>
@@ -163,8 +170,10 @@ till : (ref int @till) ! (alloc @till)</pre>
 (twice (lambda ((xs (listof symbol))) (cdr xs)) crew)</pre>
   </div>
   <div class="a">
-    <pre class="out">400 : int ! (read (globals twice))
-(lookout) : (listof symbol acyclic) ! (read (globals crew twice))</pre>
+    <pre class="out">: int ! (read (globals twice))
+400
+: (listof symbol acyclic) ! (read (globals crew twice))
+(lookout)</pre>
     <p><code>400</code>. And twice the <code>cdr</code> of the crew is <code>(lookout)</code>.</p>
   </div>
 </section>
@@ -208,7 +217,9 @@ twice : (poly ((t type) (e effect)) (subr e ((subr e (t) t) t) t)) ! pure</pre>
 (twice (lambda ((n int)) (begin (set stash n) (* n 2))) 100)</pre>
   </div>
   <div class="a">
-    <pre class="out">400 : int ! (read (globals twice))
+    <pre class="out">twice
+: int ! (read (globals twice))
+400
 400 : int ! (maxeff (write @vault) (read (globals stash twice)))</pre>
     <p><code>400</code> both times. Look at what each took.</p>
   </div>
@@ -256,7 +267,9 @@ twice : (poly ((t type) (e effect)) (subr e ((subr e (t) t) t) t)) ! pure</pre>
 (each (lambda ((who symbol)) (eq? who 'fixer)) crew)</pre>
   </div>
   <div class="a">
-    <pre class="out">(100 100 50) : (listof int acyclic) ! (read (globals cuts each))
+    <pre class="out">each
+: (listof int acyclic) ! (read (globals cuts each))
+(100 100 50)
 (#f #t #f) : (listof bool acyclic) ! (read (globals crew each))</pre>
     <p>Half of each cut; and, for each member, whether they are the fixer.</p>
   </div>
@@ -276,7 +289,8 @@ twice : (poly ((t type) (e effect)) (subr e ((subr e (t) t) t) t)) ! pure</pre>
     <pre class="fx">(each (lambda ((n int)) (begin (set stash (+ (get stash) n)) (get stash))) cuts)</pre>
   </div>
   <div class="a">
-    <pre class="out">(200 400 500) : (listof int acyclic) ! (maxeff (read @vault) (write @vault) (read (globals cuts each stash)))</pre>
+    <pre class="out">each
+(200 400 500) : (listof int acyclic) ! (maxeff (read @vault) (write @vault) (read (globals cuts each stash)))</pre>
     <p>A running total, kept in the stash, and the call says so: it reads and writes <code>@vault</code>.</p>
   </div>
 </section>
@@ -337,7 +351,9 @@ twice : (poly ((t type) (e effect)) (subr e ((subr e (t) t) t) t)) ! pure</pre>
 (bump! till)</pre>
   </div>
   <div class="a">
-    <pre class="out">#u : unit ! (maxeff (read @vault) (write @vault) (read (globals bump! stash)))
+    <pre class="out">bump!
+: unit ! (maxeff (read @vault) (write @vault) (read (globals bump! stash)))
+#u
 #u : unit ! (maxeff (read @till) (write @till) (read (globals bump! till)))</pre>
     <p>The first call reads and writes <code>@vault</code>. The second, <code>@till</code>. Each says exactly where it went.</p>
   </div>
@@ -350,7 +366,9 @@ twice : (poly ((t type) (e effect)) (subr e ((subr e (t) t) t) t)) ! pure</pre>
 new</pre>
   </div>
   <div class="a">
-    <pre class="out">#&lt;native-closure 2 fields 0 bytes&gt; : (poly ((r region)) (poly ((t type)) (subr (read r) ((ref t r)) t))) ! pure
+    <pre class="out">bump!
+: (poly ((r region)) (poly ((t type)) (subr (read r) ((ref t r)) t))) ! pure
+#&lt;native-closure 2 fields 0 bytes&gt;
 #&lt;native-closure 2 fields 0 bytes&gt; : (poly ((r region)) (poly ((t type)) (subr (alloc r) (t) (ref t r)))) ! pure</pre>
     <p>They were <code>poly</code> all along. <code>get</code> is: for any region <code>r</code> and any type <code>t</code>, a procedure that reads <code>r</code>, takes a <code>(ref t r)</code> and gives a <code>t</code>. There is nothing special about them. They are procedures with types, like ours.</p>
   </div>
@@ -432,7 +450,8 @@ tock : (subr (maxeff (read @south) (write @south)) () int) ! (maxeff (alloc @sou
     <pre class="fx">(fold + 0 cuts)</pre>
   </div>
   <div class="a">
-    <pre class="out">500 : int ! (read (globals cuts fold))</pre>
+    <pre class="out">fold
+500 : int ! (read (globals cuts fold))</pre>
     <p><code>500</code>. It is <code>total</code>.</p>
   </div>
 </section>
@@ -443,7 +462,8 @@ tock : (subr (maxeff (read @south) (write @south)) () int) ! (maxeff (alloc @sou
     <pre class="fx">(fold (lambda ((who symbol) (n int)) (+ 1 n)) 0 crew)</pre>
   </div>
   <div class="a">
-    <pre class="out">3 : int ! (read (globals crew fold))</pre>
+    <pre class="out">fold
+3 : int ! (read (globals crew fold))</pre>
     <p><code>3</code>. It is <code>count</code>.</p>
   </div>
 </section>
@@ -454,7 +474,8 @@ tock : (subr (maxeff (read @south) (write @south)) () int) ! (maxeff (alloc @sou
     <pre class="fx">(fold (lambda ((who symbol) (rest (listof symbol))) (cons who rest)) nil crew)</pre>
   </div>
   <div class="a">
-    <pre class="out">(lookout fixer driver) : (listof symbol acyclic) ! (read (globals crew fold))</pre>
+    <pre class="out">fold
+(lookout fixer driver) : (listof symbol acyclic) ! (read (globals crew fold))</pre>
     <p>The crew, turned around. It is <code>reverse</code>.</p>
   </div>
 </section>

@@ -26,14 +26,33 @@
     <pre class="fx">5</pre>
   </div>
   <div class="a">
-    <pre class="out">5 : int ! pure</pre>
+    <pre class="out">: int ! pure
+5</pre>
     <p>It says three things, and it always says three things.</p>
   </div>
 </section>
 
 <section class="frame">
   <div class="q">
-    <p>What is the first thing?</p>
+    <p>What is the first thing, after the colon?</p>
+  </div>
+  <div class="a">
+    <p><code>int</code>, the <em>type</em>. It is the kind of thing we are going to get.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And the second, after the bang?</p>
+  </div>
+  <div class="a">
+    <p><code>pure</code>, the <em>effect</em>. It is what getting it may take.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And the third, on a line of its own?</p>
   </div>
   <div class="a">
     <p><code>5</code>, the <em>value</em>. It is what we get.</p>
@@ -42,28 +61,19 @@
 
 <section class="frame">
   <div class="q">
-    <p>What is the second thing, after the colon?</p>
+    <p>Why does what we get come last?</p>
   </div>
   <div class="a">
-    <p><code>int</code>, the <em>type</em>. It is the kind of thing we get.</p>
+    <p>Because it does come last. FX-26 works out the type and the effect by reading the program, before it runs any of it. Only then does it go and get the value. Some values are a long time coming, and some never come.</p>
   </div>
 </section>
 
 <section class="frame">
   <div class="q">
-    <p>And the third thing, after the bang?</p>
+    <p>What did FX-26 say it would take to get <code>5</code>?</p>
   </div>
   <div class="a">
-    <p><code>pure</code>, the <em>effect</em>. It is what it took to get it.</p>
-  </div>
-</section>
-
-<section class="frame">
-  <div class="q">
-    <p>What did it take to get <code>5</code>?</p>
-  </div>
-  <div class="a">
-    <p>Nothing. That is what <code>pure</code> means: nothing was read, nothing was written, nothing was made, and nobody will ever know we asked.</p>
+    <p>Nothing. That is what <code>pure</code> means: nothing will be read, nothing written, nothing made, and nobody will ever know we asked.</p>
   </div>
 </section>
 
@@ -73,7 +83,8 @@
     <pre class="fx">'crowbar</pre>
   </div>
   <div class="a">
-    <pre class="out">crowbar : symbol ! pure</pre>
+    <pre class="out">: symbol ! pure
+crowbar</pre>
     <p>No. It is a <code>symbol</code>: a name, and nothing but a name. The quote keeps FX-26 from asking what the name stands for.</p>
   </div>
 </section>
@@ -96,10 +107,14 @@
 #f</pre>
   </div>
   <div class="a">
-    <pre class="out">"the vault" : string ! pure
-#\v : char ! pure
-#t : bool ! pure
-#f : bool ! pure</pre>
+    <pre class="out">: string ! pure
+"the vault"
+: char ! pure
+#\v
+: bool ! pure
+#t
+: bool ! pure
+#f</pre>
     <p>A <code>string</code>, a <code>char</code>, and the two <code>bool</code>s.</p>
   </div>
 </section>
@@ -110,7 +125,8 @@
     <pre class="fx">#u</pre>
   </div>
   <div class="a">
-    <pre class="out">#u : unit ! pure</pre>
+    <pre class="out">: unit ! pure
+#u</pre>
     <p>The one value of type <code>unit</code>. It is what we get when there is nothing worth getting.</p>
   </div>
 </section>
@@ -130,7 +146,8 @@
     <pre class="fx">(* 6 7)</pre>
   </div>
   <div class="a">
-    <pre class="out">42 : int ! pure</pre>
+    <pre class="out">: int ! pure
+42</pre>
     <p>Forty-two. The procedure comes first, then what it is given, all inside one pair of parentheses.</p>
   </div>
 </section>
@@ -141,7 +158,8 @@
     <pre class="fx">(- 10 (* 2 3))</pre>
   </div>
   <div class="a">
-    <pre class="out">4 : int ! pure</pre>
+    <pre class="out">: int ! pure
+4</pre>
     <p>Four. The inside is worked out first.</p>
   </div>
 </section>
@@ -152,7 +170,8 @@
     <pre class="fx">(+ 2 3)</pre>
   </div>
   <div class="a">
-    <pre class="out">5 : (nat 5) ! pure</pre>
+    <pre class="out">: (nat 5) ! pure
+5</pre>
     <p><code>(nat 5)</code>: a natural number, and that natural number is five. FX-26 sometimes knows more than <code>int</code>.</p>
   </div>
 </section>
@@ -163,7 +182,8 @@
     <pre class="fx">(the int (+ 2 3))</pre>
   </div>
   <div class="a">
-    <pre class="out">5 : int ! pure</pre>
+    <pre class="out">: int ! pure
+5</pre>
     <p>Yes. <code>(the T e)</code> says &quot;<code>e</code>, and I expect a <code>T</code>&quot;. Whatever is a <code>(nat 5)</code> will do where an <code>int</code> is expected.</p>
   </div>
 </section>
@@ -195,8 +215,10 @@
 (= 2 3)</pre>
   </div>
   <div class="a">
-    <pre class="out">#t : bool ! pure
-#f : bool ! pure</pre>
+    <pre class="out">: bool ! pure
+#t
+: bool ! pure
+#f</pre>
     <p>True, and then false.</p>
   </div>
 </section>
@@ -207,7 +229,8 @@
     <pre class="fx">(if (&lt; 2 3) 'early 'late)</pre>
   </div>
   <div class="a">
-    <pre class="out">early : symbol ! pure</pre>
+    <pre class="out">: symbol ! pure
+early</pre>
     <p><code>early</code>. The test was true, so <code>if</code> gives its second part. Had it been false, the third.</p>
   </div>
 </section>
@@ -225,8 +248,9 @@
 
 <aside class="law">
   <h2>The First Law</h2>
-  <p>Every expression has a value, a type and an effect:<br>
-    what you get, what kind of thing it is, and what it took.</p>
+  <p>Every expression has a type, an effect and a value:<br>
+    what kind of thing it will be, what getting it may take,<br>
+    and then what you get.</p>
 </aside>
 
 <section class="frame">
@@ -255,8 +279,9 @@
     <pre class="fx">take</pre>
   </div>
   <div class="a">
-    <pre class="out">500 : int ! (read (globals take))</pre>
-    <p><code>500</code>, an <code>int</code>. But look at what it took.</p>
+    <pre class="out">: int ! (read (globals take))
+500</pre>
+    <p>An <code>int</code>, and it is <code>500</code>. But look at what it took.</p>
   </div>
 </section>
 
@@ -284,7 +309,8 @@
     <pre class="fx">(* take 2)</pre>
   </div>
   <div class="a">
-    <pre class="out">1000 : int ! (read (globals take))</pre>
+    <pre class="out">: int ! (read (globals take))
+1000</pre>
     <p>The same look. Multiplying costs nothing more.</p>
   </div>
 </section>
@@ -295,7 +321,8 @@
     <pre class="fx">(lambda ((n int)) (* n 2))</pre>
   </div>
   <div class="a">
-    <pre class="out">#&lt;native-closure 2 fields 0 bytes&gt; : (subr pure (int) int) ! pure</pre>
+    <pre class="out">: (subr pure (int) int) ! pure
+#&lt;native-closure 2 fields 0 bytes&gt;</pre>
     <p>A procedure that takes an <code>int</code> named <code>n</code> and gives back twice as much. Its value is not much to look at.</p>
   </div>
 </section>
@@ -345,7 +372,8 @@
     <pre class="fx">(double 21)</pre>
   </div>
   <div class="a">
-    <pre class="out">42 : int ! (read (globals double))</pre>
+    <pre class="out">: int ! (read (globals double))
+42</pre>
     <p><code>42</code>, and it took one look, to find out what <code>double</code> is.</p>
   </div>
 </section>
@@ -424,7 +452,8 @@
   </div>
   <div class="a">
     <pre class="out">share : (subr (read (globals crew-size)) (int) int) ! pure
-125 : int ! (read (globals crew-size share take))</pre>
+: int ! (read (globals crew-size share take))
+125</pre>
     <p>Now it checks. Defining <code>share</code> is pure. <em>Calling</em> it takes three looks: at <code>share</code>, at <code>take</code>, and, from inside, at <code>crew-size</code>.</p>
   </div>
 </section>
@@ -508,8 +537,10 @@
   </div>
   <div class="a">
     <pre class="out">; `crew-size` redefined: every use sees the new one
-crew-size : int ! pure
-100 : int ! (read (globals crew-size share take))
+: int ! pure
+crew-size
+: int ! (read (globals crew-size share take))
+100
 125 : int ! (read (globals fixed-share take))</pre>
     <p>It matters. <code>share</code> looks each time it is called, finds five, and says <code>100</code>. <code>fixed-share</code> looked once, when there were four, and still says <code>125</code>.</p>
   </div>
@@ -530,7 +561,8 @@ crew-size : int ! pure
     <pre class="fx">(share (double take))</pre>
   </div>
   <div class="a">
-    <pre class="out">250 : int ! (read (globals crew-size double share take))</pre>
+    <pre class="out">: int ! (read (globals crew-size double share take))
+250</pre>
     <p><code>250</code>: twice the take, split four ways. Four looks.</p>
   </div>
 </section>

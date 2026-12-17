@@ -29,7 +29,8 @@
     <pre class="fx">(car line)</pre>
   </div>
   <div class="a">
-    <pre class="out">ozzie : symbol ! (maxeff (read @alley) (read (globals line)))</pre>
+    <pre class="out">: symbol ! (maxeff (read @alley) (read (globals line)))
+ozzie</pre>
     <p>Looking at it is now a <code>(read @alley)</code>.</p>
   </div>
 </section>
@@ -40,7 +41,8 @@
     <pre class="fx" data-keep>(set-car! line 'mole)</pre>
   </div>
   <div class="a">
-    <pre class="out">#u : unit ! (maxeff (write @alley) (read (globals line)))</pre>
+    <pre class="out">: unit ! (maxeff (write @alley) (read (globals line)))
+#u</pre>
     <p>Because it can change. <code>set-car!</code> puts something new at the front of a pair. <code>(write @alley)</code>.</p>
   </div>
 </section>
@@ -50,7 +52,8 @@
     <pre class="fx">line</pre>
   </div>
   <div class="a">
-    <pre class="out">(mole kim vera) : (listof symbol @alley) ! (read (globals line))</pre>
+    <pre class="out">: (listof symbol @alley) ! (read (globals line))
+(mole kim vera)</pre>
     <p>The mole has taken Ozzie&#x27;s place. The pairs of this list are cells.</p>
   </div>
 </section>
@@ -100,7 +103,8 @@ fixpt: this writes frozen data, whose region is `const`</pre>
     <pre class="fx" data-keep>(set-cdr! (cdr (cdr line)) line)</pre>
   </div>
   <div class="a">
-    <pre class="out">#u : unit ! (maxeff (read @alley) (write @alley) (read (globals line)))</pre>
+    <pre class="out">: unit ! (maxeff (read @alley) (write @alley) (read (globals line)))
+#u</pre>
     <p><code>(cdr (cdr line))</code> is the last pair, the one holding <code>vera</code>. <code>set-cdr!</code> changes its rest. Its rest was <code>nil</code>. Now its rest is the whole line.</p>
   </div>
 </section>
@@ -120,8 +124,10 @@ fixpt: this writes frozen data, whose region is `const`</pre>
 (car (cdr (cdr (cdr line))))</pre>
   </div>
   <div class="a">
-    <pre class="out">#0=(mole kim vera . #0#) : (listof symbol @alley) ! (read (globals line))
-mole : symbol ! (maxeff (read @alley) (read (globals line)))</pre>
+    <pre class="out">: (listof symbol @alley) ! (read (globals line))
+#0=(mole kim vera . #0#)
+: symbol ! (maxeff (read @alley) (read (globals line)))
+mole</pre>
     <p>FX-26 prints it as well as anyone could: <code>#0=</code> marks a spot and <code>#0#</code> says &quot;and here we are back at it&quot;. Three steps down the line, and we are at the front again.</p>
   </div>
 </section>
@@ -244,8 +250,10 @@ mole : symbol ! (maxeff (read @alley) (read (globals line)))</pre>
 (car roster)</pre>
   </div>
   <div class="a">
-    <pre class="out">(mole kim vera) : (listof symbol const) ! (read (globals roster))
-mole : symbol ! (read (globals roster))</pre>
+    <pre class="out">: (listof symbol const) ! (read (globals roster))
+(mole kim vera)
+: symbol ! (read (globals roster))
+mole</pre>
     <p>The mole is in it; the write happened. And <code>(car roster)</code> took only a look at the name. Reading frozen data is not an effect.</p>
   </div>
 </section>
@@ -323,7 +331,8 @@ mole : symbol ! (read (globals roster))</pre>
     <pre class="fx">ring</pre>
   </div>
   <div class="a">
-    <pre class="out">#0=(north east south west . #0#) : (listof symbol const) ! (read (globals ring))</pre>
+    <pre class="out">: (listof symbol const) ! (read (globals ring))
+#0=(north east south west . #0#)</pre>
     <p>It goes round, and it will go round for ever, since nobody can write it again.</p>
   </div>
 </section>
@@ -335,7 +344,8 @@ mole : symbol ! (read (globals roster))</pre>
   (the (listof symbol r) (list 'ozzie 'kim 'vera)))</pre>
   </div>
   <div class="a">
-    <pre class="out">(ozzie kim vera) : (listof symbol acyclic) ! pure</pre>
+    <pre class="out">: (listof symbol acyclic) ! pure
+(ozzie kim vera)</pre>
     <p>Then FX-26 has seen for itself that there was no write, and the value comes out not merely <code>const</code> but <code>acyclic</code>.</p>
   </div>
 </section>
@@ -371,7 +381,8 @@ mole : symbol ! (read (globals roster))</pre>
   -1)</pre>
   </div>
   <div class="a">
-    <pre class="out">3 : int ! (read (globals count roster))</pre>
+    <pre class="out">: int ! (read (globals count roster))
+3</pre>
     <p><code>(acyclic e (x body) otherwise)</code> examines <code>e</code> as the program runs. If there is no cycle in it, <code>body</code> is done, with <code>x</code> naming the very same thing at a better type. If there is one, <code>otherwise</code>.</p>
   </div>
 </section>
@@ -393,7 +404,8 @@ mole : symbol ! (read (globals roster))</pre>
   -1)</pre>
   </div>
   <div class="a">
-    <pre class="out">-1 : int ! (read (globals count ring))</pre>
+    <pre class="out">: int ! (read (globals count ring))
+-1</pre>
     <p><code>-1</code>. It does go round.</p>
   </div>
 </section>

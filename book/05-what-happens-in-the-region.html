@@ -71,7 +71,8 @@ total! : (subr (maxeff (read @vault) (write @vault) (read (globals scrap))) ((li
     <pre class="fx">(total! (list 200 200 100))</pre>
   </div>
   <div class="a">
-    <pre class="out">500 : int ! (maxeff (read @vault) (write @vault) (read (globals scrap total!)))</pre>
+    <pre class="out">: int ! (maxeff (read @vault) (write @vault) (read (globals scrap total!)))
+500</pre>
     <p><code>500</code>.</p>
   </div>
 </section>
@@ -83,8 +84,10 @@ total! : (subr (maxeff (read @vault) (write @vault) (read (globals scrap))) ((li
 (total! (list 200 200 100))</pre>
   </div>
   <div class="a">
-    <pre class="out">500 : int ! (maxeff (read @vault) (write @vault) (read (globals scrap total!)))
-1000 : int ! (maxeff (read @vault) (write @vault) (read (globals scrap total!)))</pre>
+    <pre class="out">: int ! (maxeff (read @vault) (write @vault) (read (globals scrap total!)))
+500
+: int ! (maxeff (read @vault) (write @vault) (read (globals scrap total!)))
+1000</pre>
     <p><code>500</code>, and then <code>1000</code>. Nobody wiped the scrap.</p>
   </div>
 </section>
@@ -126,8 +129,10 @@ total! : (subr (maxeff (read @vault) (write @vault) (read (globals scrap))) ((li
 (total (list 200 200 100))</pre>
   </div>
   <div class="a">
-    <pre class="out">500 : int ! (maxeff (read @vault) (write @vault) (alloc @vault) (read (globals total)))
-500 : int ! (maxeff (read @vault) (write @vault) (alloc @vault) (read (globals total)))</pre>
+    <pre class="out">: int ! (maxeff (read @vault) (write @vault) (alloc @vault) (read (globals total)))
+500
+: int ! (maxeff (read @vault) (write @vault) (alloc @vault) (read (globals total)))
+500</pre>
     <p><code>500</code> and <code>500</code>.</p>
   </div>
 </section>
@@ -351,7 +356,8 @@ total : (subr pure ((listof int acyclic)) int) ! pure</pre>
 total</pre>
   </div>
   <div class="a">
-    <pre class="out">500 : int ! (read (globals total))
+    <pre class="out">total
+500 : int ! (read (globals total))
 #&lt;native-closure 2 fields 0 bytes&gt; : (subr pure ((listof int acyclic)) int) ! (read (globals total))</pre>
     <p><code>500</code>, and <code>total</code> is a <code>(subr pure ((listof int acyclic)) int)</code>.</p>
   </div>

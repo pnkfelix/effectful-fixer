@@ -42,7 +42,8 @@ total : (subr pure ((listof int acyclic)) int) ! pure</pre>
   (- a b))</pre>
   </div>
   <div class="a">
-    <pre class="out">450 : int ! (read (globals cuts total))</pre>
+    <pre class="out">: int ! (read (globals cuts total))
+450</pre>
     <p>No. <code>par</code> is like <code>let</code>: it gives the names <code>a</code> and <code>b</code> to two answers, and then does its body. But the two answers may be worked out <em>at the same time</em>.</p>
   </div>
 </section>
@@ -73,7 +74,8 @@ total : (subr pure ((listof int acyclic)) int) ! pure</pre>
   (+ a b))</pre>
   </div>
   <div class="a">
-    <pre class="out">1000 : int ! (maxeff (read @vault) (read (globals stash)))</pre>
+    <pre class="out">: int ! (maxeff (read @vault) (read (globals stash)))
+1000</pre>
     <p>Two looks at one cell. Looking does not disturb.</p>
   </div>
 </section>
@@ -130,7 +132,8 @@ total : (subr pure ((listof int acyclic)) int) ! pure</pre>
   (+ a b))</pre>
   </div>
   <div class="a">
-    <pre class="out">3 : int ! (maxeff (write @vault) (write @till) (read (globals stash till)))</pre>
+    <pre class="out">: int ! (maxeff (write @vault) (write @till) (read (globals stash till)))
+3</pre>
     <p>Accepted. Two writes, and they cannot meet: one is at <code>@vault</code> and one at <code>@till</code>.</p>
   </div>
 </section>
@@ -170,7 +173,8 @@ total : (subr pure ((listof int acyclic)) int) ! pure</pre>
   (+ a b))</pre>
   </div>
   <div class="a">
-    <pre class="out">522 : int ! (maxeff (read @vault) (read @till) (write @vault) (write @till) (read (globals bump! stash till)))</pre>
+    <pre class="out">: int ! (maxeff (read @vault) (read @till) (write @vault) (write @till) (read (globals bump! stash till)))
+522</pre>
     <p><code>501</code> and <code>21</code>. One at <code>@vault</code>, one at <code>@till</code>.</p>
   </div>
 </section>
@@ -237,7 +241,8 @@ total : (subr pure ((listof int acyclic)) int) ! pure</pre>
   </div>
   <div class="a">
     <pre class="out">split : (subr (read (globals bump!)) () int) ! pure
-2 : int ! (read (globals bump! split))</pre>
+: int ! (read (globals bump! split))
+2</pre>
     <p>Two <code>letregion</code>s. Each makes a region nobody has ever heard of, so they cannot be the same one, and the checker is content.</p>
   </div>
 </section>
@@ -297,7 +302,8 @@ total : (subr pure ((listof int acyclic)) int) ! pure</pre>
   </div>
   <div class="a">
     <pre class="out">roster : (listof symbol const) ! pure
-(mole kim) : (pairof symbol (pairof symbol (listof symbol acyclic) acyclic) acyclic) ! (read (globals roster))</pre>
+: (pairof symbol (pairof symbol (listof symbol acyclic) acyclic) acyclic) ! (read (globals roster))
+(mole kim)</pre>
     <p>All the time, and if the thing is frozen it does not even appear in the effect.</p>
   </div>
 </section>
@@ -337,7 +343,8 @@ total : (subr pure ((listof int acyclic)) int) ! pure</pre>
   (cons heard (cons said nil)))</pre>
   </div>
   <div class="a">
-    <pre class="out">(go done) : (pairof symbol (pairof symbol (listof symbol acyclic) acyclic) acyclic) ! (maxeff (await @deal) (init @deal) (read (globals signal)))</pre>
+    <pre class="out">: (pairof symbol (pairof symbol (listof symbol acyclic) acyclic) acyclic) ! (maxeff (await @deal) (init @deal) (read (globals signal)))
+(go done)</pre>
     <p>One branch asks what is in the cell. The other fills it. The asker gets <code>go</code>.</p>
   </div>
 </section>
@@ -377,7 +384,7 @@ total : (subr pure ((listof int acyclic)) int) ! pure</pre>
   </div>
   <div class="a">
     <pre class="out">nobody : (icell symbol @deal) ! (alloc @deal)
- : symbol ! (maxeff (await @deal) (read (globals nobody)))
+: symbol ! (maxeff (await @deal) (read (globals nobody)))
 ! evaluation failed: an i-cell read before it was written, and no task is left to write it: a deadlock</pre>
     <p>Then there is no answer, and FX-26 can tell: nobody is left who could fill it. A <em>deadlock</em>. The run fails, as <code>second</code> failed in chapter 2.</p>
   </div>

@@ -122,9 +122,11 @@
   <div class="a">
     <pre class="out">f : (subr pure (int) int) ! pure
 g : (subr (read (globals f)) (int) int) ! pure
-2 : int ! (read (globals f g))
+: int ! (read (globals f g))
+2
 ; `f` redefined: every use sees the new one
-f : (subr pure (int) int) ! pure
+: (subr pure (int) int) ! pure
+f
 100 : int ! (read (globals f g))</pre>
     <p>It can. <code>g</code> was never touched, and its answer changed, because <code>g</code> looks for <code>f</code> each time it is called.</p>
   </div>
@@ -178,7 +180,8 @@ f : (subr pure (int) int) ! pure
     <pre class="fx">(count crew)</pre>
   </div>
   <div class="a">
-    <pre class="out">3 : int ! (maxeff spin (read (globals count crew)))</pre>
+    <pre class="out">: int ! (maxeff spin (read (globals count crew)))
+3</pre>
     <p><code>3</code>. It did finish. But its effect says it might not have.</p>
   </div>
 </section>
@@ -270,7 +273,8 @@ count : (subr pure ((listof symbol acyclic)) int) ! pure</pre>
 (head-count)</pre>
   </div>
   <div class="a">
-    <pre class="out">head-count : (subr (read (globals count crew)) () int) ! pure
+    <pre class="out">: (subr (read (globals count crew)) () int) ! pure
+head-count
 3 : int ! (read (globals count crew head-count))</pre>
     <p>It does.</p>
   </div>
@@ -368,8 +372,10 @@ count : (subr pure ((listof symbol acyclic)) int) ! pure</pre>
 (stakeout -1)</pre>
   </div>
   <div class="a">
-    <pre class="out">stakeout : (subr pure (int) symbol) ! pure
-go : symbol ! (read (globals stakeout))
+    <pre class="out">: (subr pure (int) symbol) ! pure
+stakeout
+: symbol ! (read (globals stakeout))
+go
 go : symbol ! (read (globals stakeout))</pre>
     <p>With a test that cannot be stepped over. <code>wait</code> calls itself only when <code>n</code> is more than <code>0</code>, and <code>n</code> goes down by one. That ends.</p>
   </div>
@@ -406,7 +412,8 @@ go : symbol ! (read (globals stakeout))</pre>
 (climb 3)</pre>
   </div>
   <div class="a">
-    <pre class="out">climb : (subr pure (int) int) ! pure
+    <pre class="out">: (subr pure (int) int) ! pure
+climb
 10 : int ! (read (globals climb))</pre>
     <p>If something fixed stops it above. Ten floors, and no more.</p>
   </div>
@@ -445,7 +452,9 @@ go : symbol ! (read (globals stakeout))</pre>
 (member? 'mole crew)</pre>
   </div>
   <div class="a">
-    <pre class="out">#t : bool ! (read (globals crew member?))
+    <pre class="out">member?
+: bool ! (read (globals crew member?))
+#t
 #f : bool ! (read (globals crew member?))</pre>
     <p>Yes, and thankfully no.</p>
   </div>
@@ -464,7 +473,8 @@ go : symbol ! (read (globals stakeout))</pre>
 (total (list 200 200 100))</pre>
   </div>
   <div class="a">
-    <pre class="out">total : (subr pure ((listof int acyclic)) int) ! pure
+    <pre class="out">: (subr pure ((listof int acyclic)) int) ! pure
+total
 500 : int ! (read (globals total))</pre>
     <p><code>500</code>. Look how much <code>total</code> is like <code>count</code>. Most procedures on lists have this shape: ask <code>null?</code>, do something with the <code>car</code>, and call again on the <code>cdr</code>.</p>
   </div>
@@ -482,7 +492,8 @@ go : symbol ! (read (globals stakeout))</pre>
 (even-split? 10)</pre>
   </div>
   <div class="a">
-    <pre class="out">even-split? : (subr pure (int) bool) ! pure
+    <pre class="out">: (subr pure (int) bool) ! pure
+even-split?
 #t : bool ! (read (globals even-split?))</pre>
     <p>In one <code>letrec</code>, yes. Around the loop from <code>ev</code> to <code>od</code> and back to <code>ev</code>, <code>n</code> has gone down twice, above a fixed floor. Pure.</p>
   </div>
@@ -536,7 +547,8 @@ go : symbol ! (read (globals stakeout))</pre>
 (halvings 500)</pre>
   </div>
   <div class="a">
-    <pre class="out">halvings : (subr spin (int) int) ! pure
+    <pre class="out">: (subr spin (int) int) ! pure
+halvings
 8 : int ! (maxeff spin (read (globals halvings)))</pre>
     <p>Eight, honestly labelled.</p>
   </div>
@@ -558,7 +570,8 @@ go : symbol ! (read (globals stakeout))</pre>
 (steps 27)</pre>
   </div>
   <div class="a">
-    <pre class="out">steps : (subr spin (int) int) ! pure
+    <pre class="out">: (subr spin (int) int) ! pure
+steps
 111 : int ! (maxeff spin (read (globals steps)))</pre>
     <p>A hundred and eleven steps for <code>27</code>.</p>
   </div>

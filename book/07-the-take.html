@@ -17,7 +17,8 @@
     <pre class="fx">(product (name 'vera) (cut 200))</pre>
   </div>
   <div class="a">
-    <pre class="out">#&lt;product of 2&gt; : (productof (#:name symbol) (#:cut int)) ! pure</pre>
+    <pre class="out">: (productof (#:name symbol) (#:cut int)) ! pure
+#&lt;product of 2&gt;</pre>
     <p>In a <em>product</em>: several things side by side, each under a label.</p>
   </div>
 </section>
@@ -37,7 +38,8 @@
     <pre class="fx">(extract (product (name 'vera) (cut 200)) cut)</pre>
   </div>
   <div class="a">
-    <pre class="out">200 : int ! pure</pre>
+    <pre class="out">: int ! pure
+200</pre>
     <p>With <code>extract</code>, and the label.</p>
   </div>
 </section>
@@ -112,7 +114,8 @@
   </div>
   <div class="a">
     <pre class="out">#&lt;sum cash&gt; : (sumof (#:cash int)) ! pure
-#&lt;sum gem&gt; : (sumof (#:gem symbol)) ! pure</pre>
+: (sumof (#:gem symbol)) ! pure
+#&lt;sum gem&gt;</pre>
     <p>A <em>sum</em>: one thing, wearing a tag that says which kind of thing it is.</p>
   </div>
 </section>
@@ -175,7 +178,8 @@
   <div class="a">
     <pre class="out">500 : int ! (read (globals worth))
 1000 : int ! (read (globals worth))
-90000 : int ! (read (globals worth))</pre>
+: int ! (read (globals worth))
+90000</pre>
     <p>Five hundred, a thousand, and a great deal.</p>
   </div>
 </section>

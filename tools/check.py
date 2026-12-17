@@ -10,6 +10,11 @@ follows a program that was run is what running it printed; `--fix`
 rewrites it.
 
 FIXPT names the `fixpt` binary (default: `fixpt` on the PATH).
+
+The book shows an expression's type and effect first and its value on the
+next line, which Fixpt has been asked to print (its docs/requests/
+eval-type-and-effect-first.md). A Fixpt that still prints `value : T ! E`
+on one line has its lines rewritten here before they are compared.
 """
 import glob, html, os, re, subprocess, sys, tempfile
 
@@ -18,7 +23,79 @@ LOC = re.compile(r"^(fixpt: )\S+?\.fx:\d+:\d+: ")
 PRE = re.compile(r'<pre class="(fx|out)"([^>]*)>(.*?)</pre>', re.S)
 
 
+def forms(program):
+    """The head of each top-level form, and how many lines it reports."""
+    out, i, n = [], 0, len(program)
+    while i < n:
+        c = program[i]
+        if c.isspace() or c in "'`,":
+            i += 1
+        elif c == ";":
+            i = program.find("\n", i) % (n + 1)
+        else:
+            start, depth = i, 0
+            while i < n:
+                c = program[i]
+                if c == ";":
+                    i = program.find("\n", i) % (n + 1)
+                    continue
+                if c == '"':
+                    i += 1
+                    while i < n and program[i] != '"':
+                        i += 2 if program[i] == "\\" else 1
+                elif c in "([":
+                    depth += 1
+                elif c in ")]":
+                    depth -= 1
+                elif c.isspace() and depth == 0:
+                    break
+                i += 1
+                if depth == 0 and c in ')]"':
+                    break
+            text = program[start:i]
+            head = re.match(r"\((\S+)", text)
+            head = head.group(1) if head else ""
+            if head == "define-datatype":
+                out.append(len(re.findall(r"\(", re.sub(r"\([^()]*\)", "()", text[1:]))))
+            elif head.startswith("define"):
+                out.append(1)
+            else:
+                out.append(0)  # an expression
+    return out
+
+
+def type_first(program, lines):
+    """`value : T ! E` as `: T ! E` and then the value, for each expression."""
+    todo, out = forms(program), []
+    for line in lines:
+        if line.startswith("fixpt:") or line.startswith("! ") or not todo:
+            out.append(line)
+        elif todo[0] > 1:
+            todo[0] -= 1
+            out.append(line)
+        elif todo.pop(0):
+            out.append(line)
+        else:
+            value, _, found = line.rpartition(" : ")
+            out.append(": " + found)
+            if value:
+                out.append(value)
+    return out
+
+
+OLD = None
+
+
 def run(program):
+    global OLD
+    if OLD is None:
+        OLD = False
+        OLD = not run("5\n")[0].startswith(": ")
+    lines = run1(program)
+    return type_first(program, lines) if OLD else lines
+
+
+def run1(program):
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(d, "example.fx"), "w") as f:
             f.write(program)
