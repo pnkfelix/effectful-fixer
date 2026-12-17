@@ -220,6 +220,14 @@ First impressions to test, from three macros only (mine, not his):
 - A wrong template is a read error, so the whole file is refused and
   nothing else in it is reported.
 
+The author on these, 2026-12-17: good points, keep them in mind; and
+"maybe you will see ways to extend or leverage the type system to make a
+more immediate embedding of the macro shape system apparent." So as the
+examples are worked, look each time for the type that would say what the
+shape says (a datatype for the operands, a description function for a
+shape with parameters, something region-like for which names are in
+scope where), and log where one fits and where nothing yet does.
+
 The idea to pull: the definition is checked once against its signature,
 and then every use is trusted, as a procedure's body is checked once
 against its type. The book has said that of types, effects and `spin`;
