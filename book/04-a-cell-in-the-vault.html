@@ -73,7 +73,7 @@
 
 <section class="frame">
   <div class="q">
-    <p>It took two looks.</p>
+    <p>Two looks.</p>
   </div>
   <div class="a">
     <p>Two different kinds. <code>(read (globals stash))</code> is the look at the name, to find out <em>which</em> cell. <code>(read @vault)</code> is the look inside the cell.</p>
@@ -103,7 +103,7 @@
 
 <section class="frame">
   <div class="q">
-    <p>And what did it take?</p>
+    <p>And its effect?</p>
   </div>
   <div class="a">
     <p><code>(write @vault)</code>. Something at <code>@vault</code> is not what it was.</p>
@@ -216,7 +216,7 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
   <div class="a">
     <pre class="out">: int ! (maxeff (read @vault) (write @vault) (read (globals balance deposit! stash)))
 700</pre>
-    <p>With <code>begin</code>. It does each in order and gives the value of the last. Its effect is everything any of them took.</p>
+    <p>With <code>begin</code>. It does each in order and gives the value of the last. Its effect is everything any of them may do.</p>
   </div>
 </section>
 
@@ -251,7 +251,7 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
 
 <section class="frame">
   <div class="q">
-    <p>What does this take?</p>
+    <p>What may this do?</p>
     <pre class="fx">(set till (+ (get till) 5))</pre>
   </div>
   <div class="a">
@@ -373,7 +373,7 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
     <p>That is a long type.</p>
   </div>
   <div class="a">
-    <p>Read it in two parts. Calling <code>make-meter</code> takes <code>(alloc @m)</code>, and gives back a procedure. Calling <em>that</em> procedure reads and writes <code>@m</code>, and gives an <code>int</code>.</p>
+    <p>Read it in two parts. Calling <code>make-meter</code> may make something new at <code>@m</code>, and gives back a procedure. Calling <em>that</em> procedure may read and write <code>@m</code>, and gives an <code>int</code>.</p>
   </div>
 </section>
 

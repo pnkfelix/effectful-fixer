@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1. What You Get, and What It Took — The Effectful Fixer</title>
+<title>1. What You Get, and What It May Do — The Effectful Fixer</title>
 <link rel="stylesheet" href="book.css">
 <script src="book.js" defer></script>
 </head>
 <body>
 <main>
 <nav class="pager"><a href="00-before-you-begin.html">&larr; Before You Begin</a><a href="../index.html">Contents</a><a href="02-the-crew-is-a-list.html">2. The Crew Is a List &rarr;</a></nav>
-<h1>1. What You Get, and What It Took</h1>
+<h1>1. What You Get, and What It May Do</h1>
 
 <section class="frame">
   <div class="q">
@@ -47,7 +47,7 @@
     <p>And the second, after the bang?</p>
   </div>
   <div class="a">
-    <p><code>pure</code>, the <em>effect</em>. It is what getting it may take.</p>
+    <p><code>pure</code>, the <em>effect</em>. It is everything that may be done in getting it.</p>
   </div>
 </section>
 
@@ -71,7 +71,7 @@
 
 <section class="frame">
   <div class="q">
-    <p>What did FX-26 say it would take to get <code>5</code>?</p>
+    <p>What did FX-26 say may be done in getting <code>5</code>?</p>
   </div>
   <div class="a">
     <p>Nothing. That is what <code>pure</code> means: nothing will be read, nothing written, nothing made, and nobody will ever know we asked.</p>
@@ -137,7 +137,7 @@ crowbar</pre>
     <p>Why would anyone want nothing worth getting?</p>
   </div>
   <div class="a">
-    <p>Wait for chapter 4. Somebody is going to open a vault, and what matters will be what it took.</p>
+    <p>Wait for chapter 4. Somebody is going to open a vault, and what matters will be what is done.</p>
   </div>
 </section>
 
@@ -245,7 +245,7 @@ early</pre>
 <aside class="law">
   <h2>The First Law</h2>
   <p>Every expression has a type, an effect and a value:<br>
-    what kind of thing it will be, what getting it may take,<br>
+    what kind of thing it will be, what may be done in getting it,<br>
     and then what you get.</p>
 </aside>
 
@@ -262,10 +262,10 @@ early</pre>
 
 <section class="frame">
   <div class="q">
-    <p>What did defining <code>take</code> cost?</p>
+    <p>What may be done in defining <code>take</code>?</p>
   </div>
   <div class="a">
-    <p><code>pure</code>. It cost nothing to work out <code>500</code>.</p>
+    <p><code>pure</code>. Nothing needs doing to work out <code>500</code>.</p>
   </div>
 </section>
 
@@ -276,13 +276,13 @@ early</pre>
   <div class="a">
     <pre class="out">: int ! (read (globals take))
 500</pre>
-    <p>An <code>int</code>, and it is <code>500</code>. But look at what it took.</p>
+    <p>An <code>int</code>, and it is <code>500</code>. But look at the effect.</p>
   </div>
 </section>
 
 <section class="frame">
   <div class="q">
-    <p>It took <code>(read (globals take))</code>. What is that?</p>
+    <p><code>(read (globals take))</code>. What is that?</p>
   </div>
   <div class="a">
     <p>Our first real effect. To learn what <code>take</code> is, somebody had to <em>look</em>. The name <code>take</code> is a place where a value is kept, and we read that place.</p>
@@ -300,13 +300,34 @@ early</pre>
 
 <section class="frame">
   <div class="q">
-    <p>What does this take?</p>
+    <p>Does an effect say what <em>will</em> be done?</p>
+    <pre class="fx">(if (&lt; 2 3) 5 take)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals take))
+5</pre>
+    <p><code>5</code>. The test was true, so nobody looked at <code>take</code>. Yet the effect has the look in it: it was said before anything ran, when which way the test would go was not yet known.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then the effect said more than happened.</p>
+  </div>
+  <div class="a">
+    <p>It may. An effect is a limit: no more than this will be done. It never promises that all of it will be. Less may happen. More may not.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What may this do?</p>
     <pre class="fx">(* take 2)</pre>
   </div>
   <div class="a">
     <pre class="out">: int ! (read (globals take))
 1000</pre>
-    <p>The same look. Multiplying costs nothing more.</p>
+    <p>The same look. Multiplying adds nothing.</p>
   </div>
 </section>
 
@@ -336,13 +357,13 @@ early</pre>
     <p>There are two <code>pure</code>s on that line.</p>
   </div>
   <div class="a">
-    <p>There are. The one inside the type is what <em>calling</em> the procedure will take. The one after the bang is what <em>making</em> it took.</p>
+    <p>There are. The one inside the type is what <em>calling</em> the procedure may do. The one after the bang is what <em>making</em> it may do.</p>
   </div>
 </section>
 
 <section class="frame">
   <div class="q">
-    <p>What does making a procedure take?</p>
+    <p>What may making a procedure do?</p>
   </div>
   <div class="a">
     <p>Nothing. A plan is not a job.</p>
@@ -368,7 +389,7 @@ early</pre>
   <div class="a">
     <pre class="out">: int ! (read (globals double))
 42</pre>
-    <p><code>42</code>, and it took one look, to find out what <code>double</code> is.</p>
+    <p><code>42</code>. Its effect is one look, to find out what <code>double</code> is.</p>
   </div>
 </section>
 
@@ -447,7 +468,7 @@ early</pre>
     <pre class="out">share : (subr (read (globals crew-size)) (int) int) ! pure
 : int ! (read (globals crew-size share take))
 125</pre>
-    <p>Now it checks. Defining <code>share</code> is pure. <em>Calling</em> it takes three looks: at <code>share</code>, at <code>take</code>, and, from inside, at <code>crew-size</code>.</p>
+    <p>Now it checks. Defining <code>share</code> is pure. <em>Calling</em> it may look three times: at <code>share</code>, at <code>take</code>, and, from inside, at <code>crew-size</code>.</p>
   </div>
 </section>
 

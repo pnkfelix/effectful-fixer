@@ -208,7 +208,7 @@ driver
   <div class="a">
     <pre class="out">; `twice` redefined
 twice : (poly ((t type) (e effect)) (subr e ((subr e (t) t) t) t)) ! pure</pre>
-    <p>For any type <code>t</code> and any <em>effect</em> <code>e</code>: given an <code>f</code> that takes <code>e</code> when called, <code>twice</code> takes <code>e</code> when called.</p>
+    <p>For any type <code>t</code> and any <em>effect</em> <code>e</code>: given an <code>f</code> that does no more than <code>e</code> when called, <code>twice</code> does no more than <code>e</code> when called.</p>
   </div>
 </section>
 
@@ -222,13 +222,13 @@ twice : (poly ((t type) (e effect)) (subr e ((subr e (t) t) t) t)) ! pure</pre>
 400
 : int ! (maxeff (write @vault) (read (globals stash twice)))
 400</pre>
-    <p><code>400</code> both times. Look at what each took.</p>
+    <p><code>400</code> both times. Look at the effect of each.</p>
   </div>
 </section>
 
 <section class="frame">
   <div class="q">
-    <p>The first took only its look at <code>twice</code>. The second took <code>(write @vault)</code> as well.</p>
+    <p>The first has only its look at <code>twice</code>. The second has <code>(write @vault)</code> as well.</p>
   </div>
   <div class="a">
     <p>One <code>twice</code>. With a pure guest it is pure. With a guest that writes the vault, it writes the vault. It is exactly as well behaved as what it is given.</p>

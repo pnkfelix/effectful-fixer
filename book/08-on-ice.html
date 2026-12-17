@@ -255,7 +255,7 @@ mole</pre>
 (mole kim vera)
 : symbol ! (read (globals roster))
 mole</pre>
-    <p>The mole is in it; the write happened. And <code>(car roster)</code> took only a look at the name. Reading frozen data is not an effect.</p>
+    <p>The mole is in it; the write happened. And <code>(car roster)</code> has only a look at the name in its effect. Reading frozen data is not an effect.</p>
   </div>
 </section>
 
@@ -362,7 +362,7 @@ mole</pre>
 
 <aside class="law">
   <h2>The Tenth Law</h2>
-  <p>What is frozen is never written again, so reading it takes nothing.<br>
+  <p>What is frozen is never written again, so reading it is no effect.<br>
     What was never written has no cycles, so walking it ends.</p>
 </aside>
 

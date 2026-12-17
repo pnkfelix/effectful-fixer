@@ -37,6 +37,3 @@ whole to `DONE.md`; nothing finished stays here.
   renumbers the pages after it.
 - Say in the README which Fixpt commit the output is from, each time it
   is regenerated (now `1ecf96b`).
-- The chapters call an effect "what it took" in places. An effect is what
-  the expression *may* do, said before it runs; chapter 1 now says so,
-  and the later chapters could be read once more with that in mind.

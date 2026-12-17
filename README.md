@@ -21,7 +21,7 @@ look. There is nothing to build.
 | Page | Covers |
 | - | - |
 | [Before You Begin](book/00-before-you-begin.html) | how to read the book |
-| [1. What You Get, and What It Took](book/01-what-you-get.html) | values, types and effects; `define`, `lambda`, latent effects, `define*` |
+| [1. What You Get, and What It May Do](book/01-what-you-get.html) | values, types and effects; `define`, `lambda`, latent effects, `define*` |
 | [2. The Crew Is a List](book/02-the-crew-is-a-list.html) | `cons`, `car`, `cdr`, `nil`; `listof` and `pairof`; what a type does not promise |
 | [3. Again, and Again, and Will It Ever End?](book/03-again-and-again.html) | recursion; `spin`; `letrec`; what the termination check sees |
 | [4. A Cell in the Vault](book/04-a-cell-in-the-vault.html) | `ref`, `new`, `get`, `set`; regions; `alloc`, `read`, `write` |

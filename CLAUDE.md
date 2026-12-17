@@ -37,6 +37,10 @@ below).
 - The HTML is the source and is edited by hand. There is no build step,
   and none is to be added without asking.
 - Plain words. No term before the example that needs it.
+- An effect is a limit on what may be done, said before anything runs:
+  an expression "may" read, a procedure "does no more than" its effect.
+  Never that it "takes" or "costs" an effect, and never wording that
+  says the effect will happen.
 
 ## How the work is tracked
 
