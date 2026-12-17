@@ -231,16 +231,34 @@ twice : (poly ((t type) (e effect)) (subr e ((subr e (t) t) t) t)) ! pure</pre>
     <p>The first has only its look at <code>twice</code>. The second has <code>(write @vault)</code> as well.</p>
   </div>
   <div class="a">
-    <p>One <code>twice</code>. With a pure guest it is pure. With a guest that writes the vault, it writes the vault. It is exactly as well behaved as what it is given.</p>
+    <p>One <code>twice</code>. With a pure guest it is pure. With a guest that may write the vault, it may write the vault. It is exactly as well behaved as what it is given.</p>
   </div>
 </section>
 
 <section class="frame">
   <div class="q">
-    <p>What kind of thing is <code>e</code>?</p>
+    <p>What is <code>e</code>? It is not a type.</p>
   </div>
   <div class="a">
-    <p>An effect. <code>t</code> stands for a type and <code>e</code> for an effect, and the word after each says which: <code>type</code>, <code>effect</code>. Those words are called <em>kinds</em>.</p>
+    <p>It is an effect. But the two have something in common. A type describes a value. An effect describes what may be done. Neither is a value itself: each is something said about the program before it runs. Both are <em>descriptions</em>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And the word after each name, <code>type</code> or <code>effect</code>?</p>
+  </div>
+  <div class="a">
+    <p>Its <em>kind</em>. A kind says which sort of description a description is. <code>t</code> stands for a description of kind <code>type</code>, and <code>e</code> for one of kind <code>effect</code>. FX-26 will not let one be put where the other belongs.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So a value has a type, and a description has a kind.</p>
+  </div>
+  <div class="a">
+    <p>Just so. <code>500</code> is a value, and its type is <code>int</code>. <code>int</code> is a description, and its kind is <code>type</code>. <code>(write @vault)</code> is a description, and its kind is <code>effect</code>.</p>
   </div>
 </section>
 
@@ -342,7 +360,7 @@ twice : (poly ((t type) (e effect)) (subr e ((subr e (t) t) t) t)) ! pure</pre>
   </div>
   <div class="a">
     <pre class="out">bump! : (poly ((r region)) (subr (maxeff (read r) (write r)) ((ref int r)) unit)) ! pure</pre>
-    <p>For any <em>region</em> <code>r</code>: given a cell at <code>r</code>, it reads and writes <code>r</code>. A third kind.</p>
+    <p>For any <em>region</em> <code>r</code>: given a cell at <code>r</code>, it may read and write <code>r</code>. A region is a description too, of where; and <code>region</code> is a third kind.</p>
   </div>
 </section>
 

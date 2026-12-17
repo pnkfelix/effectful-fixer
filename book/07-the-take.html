@@ -102,7 +102,7 @@
 
 <section class="frame">
   <div class="q">
-    <p>Now the take itself. Some of it is cash, an amount. Some of it is gems, each of a kind. Is a piece of loot an <code>int</code> or a <code>symbol</code>?</p>
+    <p>Now the take itself. Some of it is cash, an amount. Some of it is gems, each with a name. Is a piece of loot an <code>int</code> or a <code>symbol</code>?</p>
   </div>
   <div class="a">
     <p>It is one <em>or</em> the other, and we must be able to tell which.</p>
@@ -119,7 +119,7 @@
 #&lt;sum cash&gt;
 : (sumof (#:gem symbol)) ! pure
 #&lt;sum gem&gt;</pre>
-    <p>A <em>sum</em>: one thing, wearing a tag that says which kind of thing it is.</p>
+    <p>A <em>sum</em>: one thing, wearing a tag that says which it is.</p>
   </div>
 </section>
 
@@ -164,12 +164,12 @@
   (lambda (l)
     (tagcase l
       (#:cash n n)
-      (#:gem kind (if (eq? kind 'diamond) 5000 1000))
+      (#:gem stone (if (eq? stone 'diamond) 5000 1000))
       (#:art a (extract a price)))))</pre>
   </div>
   <div class="a">
     <pre class="out">worth : (subr pure (loot) int) ! pure</pre>
-    <p><code>tagcase</code> looks at the tag and takes the arm that matches. Each arm gives a name to what was under the tag: <code>n</code> is an <code>int</code>, <code>kind</code> is a <code>symbol</code>, <code>a</code> is the product.</p>
+    <p><code>tagcase</code> looks at the tag and takes the arm that matches. Each arm gives a name to what was under the tag: <code>n</code> is an <code>int</code>, <code>stone</code> is a <code>symbol</code>, <code>a</code> is the product.</p>
   </div>
 </section>
 
@@ -197,7 +197,7 @@
   (lambda (l)
     (tagcase l
       (#:cash n n)
-      (#:gem kind 1000))))</pre>
+      (#:gem stone 1000))))</pre>
   </div>
   <div class="a">
     <pre class="out">fixpt: this `tagcase` has no arm for art</pre>
@@ -293,7 +293,7 @@ box : (subr pure (crate crate) crate) ! pure</pre>
   (letrec ((go (-&gt; (crate) int)
              (lambda (c)
                (tagcase c
-                 (gem (kind) 1)
+                 (gem (stone) 1)
                  (empty () 0)
                  (box (left right) (+ (go left) (go right)))))))
     go))
@@ -336,14 +336,14 @@ box : (subr pure (crate crate) crate) ! pure</pre>
 
 <section class="frame">
   <div class="q">
-    <p>Must a thing always wear a tag to be one of several kinds?</p>
+    <p>Must a thing always wear a tag to be one of several sorts?</p>
     <pre class="fx" data-keep>(define price (-&gt; ((oneof int symbol)) int)
   (lambda (x)
     (if (int? x) x 1000)))</pre>
   </div>
   <div class="a">
     <pre class="out">price : (subr pure ((oneof int symbol)) int) ! pure</pre>
-    <p>Not when the kinds can be told apart by looking. An <code>int</code> never looks like a <code>symbol</code>. <code>(oneof int symbol)</code> is one or the other, with no tag.</p>
+    <p>Not when the sorts can be told apart by looking. An <code>int</code> never looks like a <code>symbol</code>. <code>(oneof int symbol)</code> is one or the other, with no tag.</p>
   </div>
 </section>
 
@@ -643,7 +643,7 @@ inside</pre>
     <p>Then the types do not know that the old door is gone.</p>
   </div>
   <div class="a">
-    <p>They do not. <code>allof</code> says what each step turns into what. It has no way to say &quot;and the thing you had before may not be used again&quot;. That would take a kind of type FX-26 does not have.</p>
+    <p>They do not. <code>allof</code> says what each step turns into what. It has no way to say &quot;and the thing you had before may not be used again&quot;. That would need a sort of type FX-26 does not have.</p>
   </div>
 </section>
 
@@ -741,7 +741,7 @@ inside</pre>
 
 <section class="frame">
   <div class="q">
-    <p>A procedure that takes one of its own kind, and calls it on itself.</p>
+    <p>A procedure that takes another like itself, and calls it on itself.</p>
     <pre class="fx">(define-type self (-&gt; (self) int))
 (define omega (-&gt; (self) int) (lambda (x) (x x)))</pre>
   </div>

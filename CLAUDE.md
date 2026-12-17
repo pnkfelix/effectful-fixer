@@ -37,6 +37,10 @@ below).
 - The HTML is the source and is edited by hand. There is no build step,
   and none is to be added without asking.
 - Plain words. No term before the example that needs it.
+- The words are the FX-91 report's. A type is a *description*; so is an
+  effect, a region, a type constructor. A *kind* says which sort of
+  description one is (`type`, `effect`, `region`). So "kind" is never
+  used loosely ("what kind of thing"): say "sort".
 - An effect is a limit on what may be done, said before anything runs:
   an expression "may" read, a procedure "does no more than" its effect.
   Never that it "takes" or "costs" an effect, and never wording that
