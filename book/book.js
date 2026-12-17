@@ -15,6 +15,7 @@ const SPECIAL = {
   "lambda": 1, "plambda": 1, "poly": 1,
   "let": 1, "letrec": 1, "letregion": 1, "letfreeze": 1,
   "par": 1, "tagcase": 1,
+  "with": 1, "module": 0, "define-generative": 2, "dlambda": 1,
 };
 
 // --- reading ---------------------------------------------------------

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11. The Front — The Effectful Fixer</title>
+<link rel="stylesheet" href="book.css">
+<script src="book.js" defer></script>
+</head>
+<body>
+<main>
+<nav class="pager"><a href="10-all-at-once.html">&larr; 10. All at Once</a><a href="../index.html">Contents</a><a href="12-the-laws.html">The Laws &rarr;</a></nav>
+<h1>11. The Front</h1>
+
+<section class="frame">
+  <div class="q">
+    <p>The fence keeps a tab, and keeps everything to do with it in one place.</p>
+    <pre class="fx" data-keep>(define tab
+  (module
+    (define-type t int)
+    (define clean t 0)
+    (define bump (-&gt; (t) t) (lambda (c) (+ c 1)))
+    (define count (-&gt; (t) int) (lambda (c) c))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">tab : (moduleof (desc t int) (val clean int) (val bump (subr pure (int) int)) (val count (subr pure (int) int))) ! pure</pre>
+    <p>A <code>module</code> is a value like any other, and its type lists what is in it: a description <code>t</code>, which is <code>int</code>, and three values.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How do we get at what is in it?</p>
+    <pre class="fx">(with tab (count (bump clean)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals tab))
+1</pre>
+    <p><code>with</code> opens the module for one expression.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And this?</p>
+    <pre class="fx">(with tab (count (+ clean 41)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals tab))
+41</pre>
+    <p>Forty-one that nobody ran up. The type of <code>tab</code> said that <code>t</code> is <code>int</code>, so anything may be done to a tab that may be done to an <code>int</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can the fence stop that?</p>
+    <pre class="fx" data-keep>(define-type front-type
+  (moduleof (abs t type)
+            (val clean t)
+            (val bump (-&gt; (t) t))
+            (val count (-&gt; (t) int))))
+(define front (the front-type tab))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">front : front-type ! (read (globals tab))</pre>
+    <p>Say less. Here is a module type that says there <em>is</em> a <code>t</code>, and that it is a type, and no more.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Does the front still work?</p>
+    <pre class="fx">(with front (count (bump clean)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals front))
+1</pre>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And the forty-one?</p>
+    <pre class="fx">(with front (count (+ clean 41)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a front..t, where a int is expected</pre>
+    <p>Refused. Outside, a tab is a <code>front..t</code>: the <code>t</code> of <code>front</code>, and nothing else is known of it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is a <code>front..t</code> not an <code>int</code>?</p>
+  </div>
+  <div class="a">
+    <p>It is, behind the front. <code>bump</code> still adds one to it. What changed is who may know.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Did anything happen to <code>tab</code>?</p>
+    <pre class="fx">(with tab (count (+ clean 41)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals tab))
+41</pre>
+    <p>Nothing. It is the same module, and through that name its <code>t</code> is still in plain view. Hiding is done to a view of the thing, and not to the thing.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then can a number from <code>tab</code> be slipped in at the front?</p>
+    <pre class="fx">(with front (count (with tab clean)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a int, where a front..t is expected</pre>
+    <p>No. From this side they are different types.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Here is a procedure that hands over the front.</p>
+    <pre class="fx" data-keep>(define* hand-over
+  (-&gt; () front-type)
+  (lambda () front))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">hand-over : (subr (read (globals front)) () front-type) ! pure</pre>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>May we open what it hands over?</p>
+    <pre class="fx">(with (hand-over) (count (bump clean)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals front hand-over))
+1</pre>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>May we take a tab out of it?</p>
+    <pre class="fx">(with (hand-over) clean)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: this is a opened:419.430..t, and `opened:419.430..t` is a module's abstract type, not known outside the scope where the module is named</pre>
+    <p>No. What would its type be? It is the <code>t</code> of a module that has no name, and the only place that <code>t</code> means anything is inside the <code>with</code>. So it stays there.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But a tab came out of <code>front</code>.</p>
+    <pre class="fx">(with front clean)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: front..t ! (read (globals front))
+0</pre>
+    <p><code>front</code> has a name, so its <code>t</code> has one too: <code>front..t</code>, which can be said wherever <code>front</code> can.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Give what was handed over a name, then.</p>
+    <pre class="fx" data-keep>(define shop (hand-over))
+(with shop clean)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">shop : front-type ! (read (globals front hand-over))
+: shop..t ! (read (globals shop))
+0</pre>
+    <p>Now there is a <code>shop..t</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p><code>shop</code> is <code>front</code>: <code>hand-over</code> returned it. So is a <code>shop..t</code> a <code>front..t</code>?</p>
+    <pre class="fx">(with shop (count (with front clean)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a front..t, where a shop..t is expected</pre>
+    <p>No. The checker does not run <code>hand-over</code>. Its type says it returns some module with some <code>t</code>, and a new name for some <code>t</code> is a new type.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is that not too careful?</p>
+    <pre class="fx" data-keep>(define back-room
+  (the front-type
+    (module
+      (define-type t (listof symbol))
+      (define clean t nil)
+      (define bump (-&gt; (t) t) (lambda (c) (cons 'x c)))
+      (define count (-&gt; (t) int) (lambda (c) (length c))))))
+(with back-room (count (bump (bump clean))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">back-room : front-type ! pure
+: int ! (read (globals back-room))
+2</pre>
+    <p>Here, yes. Here is why it must be.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A tab that is a list. Does its type say so?</p>
+  </div>
+  <div class="a">
+    <p>No. It has the same type as <code>front</code>, to the letter. And so <code>hand-over</code> might as well have returned this one.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What would it mean to give <code>front</code>'s tab to <code>back-room</code>'s <code>count</code>?</p>
+    <pre class="fx">(with back-room (count (with front clean)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a front..t, where a back-room..t is expected</pre>
+    <p>The <code>length</code> of a number. It is refused, and now we are glad.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And when we cannot know which it is?</p>
+    <pre class="fx">(let ((m (if (&lt; 1 2) front back-room)))
+  (with m (count (bump clean))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals back-room front))
+1</pre>
+    <p>Then it is <code>m..t</code>, which is neither, and which does not outlive the <code>let</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is a second name always a second type?</p>
+    <pre class="fx" data-keep>(define alias front)
+(with alias (count (with front clean)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">alias : (moduleof (desc t front..t) (val clean front..t) (val bump (subr pure (front..t) front..t)) (val count (subr pure (front..t) int))) ! (read (globals front))
+: int ! (read (globals alias front))
+0</pre>
+    <p>Not when the checker can see that it is a second name and no more. <code>t</code> is not hidden in <code>alias</code>: it is <code>front..t</code>, and says so.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Thirteenth Law</h2>
+  <p>A hidden type goes by the name of the module it came from.<br>
+    Where the module has no name, the type does not leave.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>Can a procedure take any module with this type, and give back one of <em>its</em> tabs?</p>
+    <pre class="fx" data-keep>(define twice
+  (-&gt; ((o : front-type)) (select o t))
+  (lambda (o) (with o (bump (bump clean)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">twice : (subr pure (front-type) (select $1 t)) ! pure</pre>
+    <p>Its type has to say whose. The argument is given a name, <code>o</code>, and the result is <code>(select o t)</code>: the <code>t</code> of whatever <code>o</code> turns out to be.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Try it on both.</p>
+    <pre class="fx">(twice front)
+(twice back-room)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: front..t ! (read (globals front twice))
+2
+: back-room..t ! (read (globals back-room twice))
+(x x)</pre>
+    <p>Each call's result is a tab of the module it was given.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>It printed <code>(x x)</code>. So much for hiding?</p>
+  </div>
+  <div class="a">
+    <p>What is printed after a run is the value that was there. The hiding is in the types: no expression of ours may treat that value as a list, and the checker has refused each one that tried.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And of a module with no name?</p>
+    <pre class="fx">(twice (hand-over))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a module the procedure's types depend on: give it by name (bind it with `let` first)</pre>
+    <p>Refused, for the reason we know: there would be nothing to call the result.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So far, a type was hidden. Was a type ever <em>made</em>?</p>
+    <pre class="fx" data-keep>(define-generative franc int #:seal to-franc #:unseal from-franc)
+(define-generative lira int #:seal to-lira #:unseal from-lira)
+(define price franc (to-franc 500))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">to-franc : (subr pure (int) franc) ! pure
+from-franc : (subr pure (franc) int) ! pure
+to-lira : (subr pure (int) lira) ! pure
+from-lira : (subr pure (lira) int) ! pure
+price : franc ! (read (globals to-franc))</pre>
+    <p>No. <code>front..t</code> is <code>int</code> seen through a keyhole. Here is something else.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is anything hidden?</p>
+    <pre class="fx">(from-franc price)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals from-franc price))
+500</pre>
+    <p>Nothing. Anyone may read that a <code>franc</code> is made from an <code>int</code>, and anyone may call <code>to-franc</code> and <code>from-franc</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then is a <code>franc</code> an <code>int</code>?</p>
+    <pre class="fx">(+ price 1)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a franc, where a int is expected</pre>
+    <p>No, and not to anyone. It is a new type, different from every other, and only its two procedures cross.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And a <code>lira</code>? It is made from the same thing.</p>
+    <pre class="fx">(from-lira price)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a franc, where a lira is expected</pre>
+    <p>A different new type.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So hidden and new are two things?</p>
+  </div>
+  <div class="a">
+    <p>Two. <code>front..t</code> is hidden and not new: behind the front it is <code>int</code>. <code>franc</code> is new and not hidden.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can a type be both?</p>
+    <pre class="fx" data-keep>(define vault-tab
+  (module
+    (define-generative t int #:seal up #:unseal down)
+    (define clean t (up 0))
+    (define bump (-&gt; (t) t) (lambda (c) (up (+ (down c) 1))))
+    (define count (-&gt; (t) int) (lambda (c) (down c)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">vault-tab : (moduleof (abs t type) (val clean t) (val bump (subr pure (t) t)) (val count (subr pure (t) int))) ! pure</pre>
+    <p>Make it new inside a module, and leave the two procedures out of what the module shows.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Its type was not written, and still says <code>abs</code>. Why?</p>
+    <pre class="fx">(with vault-tab (count (bump clean)))
+(with vault-tab (count 7))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals vault-tab))
+1
+fixpt: argument 1 is a int, where a vault-tab..t is expected</pre>
+    <p>Nothing needed hiding afterwards. <code>up</code> and <code>down</code> are not in the list, and without them nobody outside can make a <code>t</code> or look in one.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What does being new buy, that hiding did not?</p>
+    <pre class="fx">(define sloppy
+  (module
+    (define-generative t int #:seal up #:unseal down)
+    (define clean t (up 0))
+    (define bump (-&gt; (t) t) (lambda (c) (+ c 1)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a t, where a int is expected</pre>
+    <p>A check on the fence too. In <code>tab</code>, <code>bump</code> could have been written to return any number at all. Here, inside the module, a <code>t</code> is still not an <code>int</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Being new buys one thing more. Here is <code>with-it</code> from chapter 6: for any description function <code>f</code>, it opens an <code>(f a)</code> with what it is handed.</p>
+    <pre class="fx" data-keep>(define with-it (poly ((f (=&gt; (type) type)) (a type) (e effect))
+                  (subr e ((f a) (subr e ((f a)) a)) a))
+  (lambda (x open) (open x)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">with-it : (poly ((f (=&gt; (type) type)) (a type) (e effect)) (subr e ((f a) (subr e ((f a)) a)) a)) ! pure</pre>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>In chapter 6 it would not open a list until <code>proj</code> said what <code>f</code> was. Does it still want telling?</p>
+    <pre class="fx">(with-it (list 200 200 100) car)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 2 must be a (subr e ((f a)) a), which is not yet known here; give the other arguments first, or `proj` the operator</pre>
+    <p>It does. A list of <code>int</code>s is <code>f</code> of <code>int</code> for more than one <code>f</code>, and FX-26 will not pick.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Here is a list made new: a <code>crate</code>.</p>
+    <pre class="fx" data-keep>(define-generative (crate (a type)) (listof a)
+  #:seal pack #:unseal unpack)
+(define box (crate int) (pack (list 200 200 100)))
+(define* top
+  (-&gt; ((crate int)) int)
+  (lambda (c) (car (unpack c))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">pack : (poly ((a type)) (subr pure ((listof a acyclic)) (crate a))) ! pure
+unpack : (poly ((a type)) (subr pure ((crate a)) (listof a acyclic))) ! pure
+box : (crate int) ! (read (globals pack))
+top : (subr (read (globals unpack)) ((crate int)) int) ! pure</pre>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And without <code>proj</code>?</p>
+    <pre class="fx">(with-it box top)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals box top unpack with-it))
+200</pre>
+    <p>Found. A <code>(crate int)</code> is <code>crate</code> of <code>int</code> and can be nothing else. A type that is no other has one name, and one name can be looked up.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Name the four.</p>
+  </div>
+  <div class="a">
+    <p>A type in plain view, as in <code>tab</code>. A type hidden, as in <code>front</code>. A type made new, as <code>franc</code>. And a type made new and then hidden, as in <code>vault-tab</code>.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Fourteenth Law</h2>
+  <p>To hide a type is to say who may not look.<br>
+    To make a type new is to say it is no other, whoever looks.</p>
+</aside>
+
+<nav class="pager"><a href="10-all-at-once.html">&larr; 10. All at Once</a><a href="../index.html">Contents</a><a href="12-the-laws.html">The Laws &rarr;</a></nav>
+</main>
+</body>
+</html>

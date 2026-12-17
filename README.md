@@ -31,7 +31,8 @@ look. There is nothing to build.
 | [8. On Ice](book/08-on-ice.html) | lists that can be written; cycles; `letfreeze`, `const`, `acyclic` |
 | [9. The Getaway](book/09-the-getaway.html) | `cwcc`; `goto` and `comefrom`; escape tags and `prompt` |
 | [10. All at Once](book/10-all-at-once.html) | `par` and interference; I-cells |
-| [The Laws](book/11-the-laws.html) | all twelve |
+| [11. The Front](book/11-the-front.html) | `module`, `with`, `moduleof`; a type hidden (`abs`) and where it may go; `select`; a type made new (`define-generative`); hidden and new as two things |
+| [The Laws](book/12-the-laws.html) | all fourteen |
 
 ## What is in this repository
 

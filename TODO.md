@@ -36,86 +36,22 @@ whole to `DONE.md`; nothing finished stays here.
 
 ## Chapters to write
 
-### Modules: a type nobody outside can see into
+### After "The Front" (modules)
 
-Raised by the author, 2026-12-17 ("macros. And modules. Maybe together
-or maybe separately"). Tried against Fixpt `1ecf96b`, from the example
-in its `docs/fx26.md`:
+Chapter 11 is written (see `DONE.md`). Left out of it, each tried or
+named in Fixpt's `docs/fx26.md`:
 
-```
-(define counter
-  (module
-    (define-generative t int #:seal up-t #:unseal down-t)
-    (define zero t (up-t 0))
-    (define inc (subr pure (t) t) (lambda (c) (up-t (+ (down-t c) 1))))
-    (define value (subr pure (t) int) (lambda (c) (down-t c)))))
-(with counter (value (inc zero)))
-(with counter (+ zero 1))
-```
-
-- `counter : (moduleof (abs t type) (val zero t) (val inc (subr pure (t)
-  t)) (val value (subr pure (t) int)))`: a module is a value, and its
-  type lists what it gives, `t` as abstract.
-- `(with counter (value (inc zero)))` is `1`.
-- `(with counter (+ zero 1))` is refused: "argument 1 is a counter..t,
-  where a int is expected". Outside, `t` is not `int`.
-
-The ideas, and where they meet what the book has:
-- `define-generative`: a new type, with its two conversions kept inside.
-  Fixpt's doc keeps abstract, generative and parametric apart as three
-  things ("Higher kinds", "Generative types"); the chapter should too.
-- `counter..t`, a type named by the module it came from, and the rule
-  that nothing may leave `m`'s scope mentioning `m..t`. This is chapter
-  5's masking rule again, for a type instead of a region.
-- `(abs stack (=> (type) type))`: an abstract type constructor, which
-  is where higher kinds earn their place (chapter 6 stops at `type`,
-  `effect`, `region`).
-- Not tried: `define-effect` in a module, modules as parameters
-  (dependent module types), `load-module` and files.
-
-**The author's aim for this chapter** (2026-12-17): "exploring the
-classic question of existential vs generative types as the semantics
-for modularity." Fixpt's `docs/fx26.md` has a passage on exactly this
-("Abstract, generative, parametric: three things, not one"), and the
-language keeps the two apart. Tried against Fixpt `1ecf96b`, with
-`counter` as above, `other` the same text again, `(define* mk (-> ()
-(moduleof …)) (lambda () counter))` and `(define a (mk))`:
-
-- **Existential: the type is only known where the module is named.**
-  `(with (mk) (value (inc zero)))` is `1`; `(with (mk) zero)` is refused:
-  "this is a opened:961.965..t, and `opened:961.965..t` is a module's
-  abstract type, not known outside the scope where the module is named".
-  Mitchell and Plotkin's `open`: the type may not leave.
-- **A name gives it an identity.** `(with counter zero)` is a
-  `counter..t`, and may leave, since `counter` is in scope everywhere.
-- **The identity is the binding's, not the value's.** `a` *is*
-  `counter`, the same value, and `(with a (value (with counter zero)))`
-  is refused: "argument 1 is a counter..t, where a a..t is expected".
-  `(with (mk) (value (with (mk) zero)))` likewise, two openings, two
-  types. `(let ((m (if (< 1 2) counter other))) …)` makes `m..t`, which
-  takes neither `counter`'s values nor may leave the `let`.
-- **But a binding of a name keeps it.** `(define c2 counter)` has type
-  `(moduleof (desc t counter..t) …)`: transparent, and `(with c2 (value
-  (with counter zero)))` is `0`. `(let ((m counter)) …)` the same. (ML's
-  strengthening; manifest types.)
-- **Abstract without generative.** `loose` with `(define-type t int)` has
-  type `(moduleof (desc t int) …)` and `(with loose (+ zero 1))` is `1`.
-  `(the (moduleof (abs t type) …) loose)` bound as `tight` hides it: `7`
-  is "a int, where a tight..t is expected". Bound again as `tight2`, the
-  same module, `tight2..t` is not `tight..t`.
-- **Generative without abstract.** Top-level `(define-generative euro
-  int #:seal up-e #:unseal down-e)`: `(+ price 1)` refused, `(+ (down-e
-  price) 1)` fine, anyone may convert. Two over `int` are two types.
-
-So the chapter's arc: hide a type (existential, by scope); find that it
-cannot leave; name the module and it can (the path); find that two names
-for one module disagree, and that this is safe and sometimes too
-careful; then `define-generative` as the other thing, new where nothing
-is hidden; then the table of four. Not tried yet: a procedure over a
-module (`(select o t)`, Sheldon's dependent subroutines, ML's functors:
-is a functor applied twice to one argument one type or two?), and
-whether a generative type made inside a procedure called twice is one
-type or two.
+- A procedure that takes a module and returns a module (ML's functor).
+  Tried: applied twice to the same named argument and bound twice, the
+  two results' abstract types differ (`d2..t` where `d1..t` is
+  expected). So functors here are generative, not applicative; worth a
+  few frames and the question said aloud.
+- `define-generative` is refused inside a `lambda` ("unbound variable"):
+  only a program or a module may make a type new.
+- A file as a module (`load-module`), `define-effect` in a module,
+  modules within modules and paths (`mid.a..t`), a module's macros.
+- Rep invariants and abstraction functions: tabled with contracts,
+  below.
 
 ### Macros: a signature is a type for syntax
 

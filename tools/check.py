@@ -64,6 +64,8 @@ def forms(program):
             head = head.group(1) if head else ""
             if head == "define-datatype":
                 out.append(len(re.findall(r"\(", re.sub(r"\([^()]*\)", "()", text[1:]))))
+            elif head == "define-generative":
+                out.append(len(re.findall(r"#:(?:un)?seal\b", text)))  # its conversions
             elif head == "define-type":
                 out.append(0)  # says nothing
             elif head.startswith("define"):

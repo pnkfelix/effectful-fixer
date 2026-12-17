@@ -32,8 +32,8 @@ below).
 - A question on the left, an answer on the right; short. One new thing
   to a frame. The reader should be able to answer most questions before
   looking.
-- A law only when the frames before it have earned it. There are twelve;
-  `book/11-the-laws.html` repeats each word for word, so change both.
+- A law only when the frames before it have earned it. There are fourteen;
+  `book/12-the-laws.html` repeats each word for word, so change both.
 - The examples are the book's own: a crew, a vault, a take. Nothing is
   taken from *The Little Lisper* or its successors but the manner, and
   nothing from Heist.

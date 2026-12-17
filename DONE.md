@@ -4,6 +4,19 @@ Finished items, moved here whole from `TODO.md`, newest first.
 
 ## 2026-12-17
 
+- **"The Front", chapter 11: modules, and hidden against new.** The
+  author's aim: "the classic question of existential vs generative
+  types as the semantics for modularity". A module with its type in
+  plain view; the same module behind `(abs t type)`; that the hidden
+  type cannot leave an unnamed module and goes by the module's name
+  when it has one (the thirteenth law); that two names for one module
+  are two types, and a second module of the same type whose tab is a
+  list, to show why; `select` in a procedure's type; then
+  `define-generative` at top level, new and not hidden; both together
+  in a module, and what new buys inside it; `with-it` from chapter 6
+  finding its description function against a generative `crate`; the
+  four combinations (the fourteenth law). The laws page is now 12. Run
+  against Fixpt `cb71905`.
 - **The checker runs `fixpt test` and `fixpt verify` frames**
   (`data-cmd="test"`, `data-cmd="verify NAME…"`), and `data-fresh`
   starts a chapter's definitions over. Written for the contracts
