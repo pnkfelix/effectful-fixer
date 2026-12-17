@@ -40,7 +40,7 @@ look. There is nothing to build.
 | `index.html` | the contents page |
 | `book/NN-*.html` | the chapters, one page each, written by hand |
 | `book/book.css` | how they look |
-| `book/book.js` | lets a `: type ! effect` line break before the `!`; the pages read the same without it |
+| `book/book.js` | fits programs and output to the column: re-indents an S-expression too long for its line, and breaks `: type ! effect` before the `!`. The pages read the same without it |
 | `tools/check.py` | runs every example and compares what Fixpt prints |
 | `TODO.md` | what is still to be done |
 | `DONE.md` | what was done, moved out of `TODO.md` |
