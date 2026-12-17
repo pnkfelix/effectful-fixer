@@ -190,6 +190,36 @@ Separate from modules, and after them. Tried against the same Fixpt:
 - A simple macro may leave the signature out, and it is inferred:
   `(define-syntax unless2 (syntax-rules ((_ c a b) (if c b a))))` works.
 
+The author's aim for this chapter, 2026-12-17: a big motive for FX-26
+was a type system expressive enough "to make really interesting and
+strong statements about AST's as part of macro processing", which he
+felt would lend itself to this kind of book. And: "the current macro API
+in FX26 still feels clunky to me. I don't know what bothers me about it
+... by working through tiny examples, we will tease out the essence and
+then be able to use that to give feedback about what needs to change in
+the API for FX-27 and beyond."
+
+So this chapter is written differently from the others: as an
+investigation, one tiny macro at a time, keeping a *friction log*
+beside it (what had to be said twice, what could not be said, what the
+message was when it went wrong). The log becomes a file in Fixpt's
+`docs/requests/` when it has a shape. Write the log before the prose.
+
+First impressions to test, from three macros only (mine, not his):
+- The shape of a use is written twice: once in the signature, `(_ (x @
+  bvar e @ expr) body @ expr)`, and again in the `syntax-rules` pattern,
+  `(_ (y v) b)`, with other names, matched by position.
+- There are several small languages in one definition: the signature
+  with `@`, the `bind … in …` clauses, `syntax-rules`, and
+  `letrec-shape`/`union` for recursive shapes.
+- The language of shapes is not the language of types. The book will
+  have taught `oneof`, `define-datatype`, recursive types, `allof` and
+  sizes as how to say what data is; a macro's signature says what
+  syntax is with a separate vocabulary. If the aim is strong statements
+  about ASTs in the type system, this may be the thing that bothers.
+- A wrong template is a read error, so the whole file is refused and
+  nothing else in it is reported.
+
 The idea to pull: the definition is checked once against its signature,
 and then every use is trusted, as a procedure's body is checked once
 against its type. The book has said that of types, effects and `spin`;
