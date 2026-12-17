@@ -91,6 +91,13 @@ beside it (what had to be said twice, what could not be said, what the
 message was when it went wrong). The log becomes a file in Fixpt's
 `docs/requests/` when it has a shape. Write the log before the prose.
 
+**Begun 2026-12-17.** The log is `notes/friction-macros.md`, seventeen
+entries in three rounds and a sizes test; read it before going on. The
+sizes test came out: `define-datatype` refuses a term indexed by how
+many names are in scope, and `define-generative` accepts it. Next:
+build and walk such a term; find what a variable is; try a list of
+names in place of a count; then the frames.
+
 First impressions to test, from three macros only (mine, not his):
 - The shape of a use is written twice: once in the signature, `(_ (x @
   bvar e @ expr) body @ expr)`, and again in the `syntax-rules` pattern,
