@@ -56,3 +56,8 @@ pre.shell { background: none; border: 1px solid var(--rule); }
   .frame:has(> .q > pre.fx:last-child):has(> .a > pre.out:first-child) > .a > * { grid-column: 2; }
   .frame:has(> .q > pre.fx:last-child):has(> .a > pre.out:first-child) > .a > pre.out:first-child { grid-row: 2; margin-top: 0; align-self: start; }
 }
+
+/* `: type ! effect`: each half is a box (book.js makes them), so a line
+   too long for its column breaks before the `!` first; a half still too
+   long breaks inside, and its later lines are set in. */
+pre.out .ty, pre.out .eff { display: inline-block; vertical-align: top; max-width: 100%; box-sizing: border-box; padding-left: 2ch; text-indent: -2ch; }
