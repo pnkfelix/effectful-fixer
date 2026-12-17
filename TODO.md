@@ -27,6 +27,78 @@ whole to `DONE.md`; nothing finished stays here.
 - He read to the end but only skimmed chapter 10 (`par`), though
   concurrency is what motivated FX-87. It may not be earning its place.
 
+## Chapters to write
+
+### "The Fine Print": contracts and specifications
+
+A new chapter after `par` and before the laws (the laws page becomes
+12, and the pagers, `index.html` and the README's table follow). The
+author: contracts and specifications are "near and dear to my heart".
+
+What was tried, against Fixpt `1ecf96b`, 2026-12-17, with one small file
+run three ways (no SMT solver in the container):
+
+```
+(define bad (-> ((x : int)) int (ensures r (<= 0 r)))
+  (lambda (x) (if (< x 0) x (- 0 x))))
+(define good (-> ((x : int)) int (ensures r (<= 0 r)))
+  (lambda (x) (if (< x 0) (- 0 x) x)))
+(define share (-> ((loot : int) (n : int)) int (requires (< 0 n)))
+  (lambda (loot n) (quotient loot n)))
+(good -5)
+(bad 5)
+(share 500 0)
+```
+
+- **A type can carry a contract.** `(ensures r (<= 0 r))` and
+  `(requires (< 0 n))` check, and Fixpt prints them back in the type.
+- **`fixpt eval` carries the contract and does not enforce it.** `(bad 5)`
+  gave `-5`; `(share 500 0)` failed only with "division by zero".
+- **`fixpt test` finds counterexamples by running.** "bad: 2 inputs, 2
+  taken; a counterexample: its ensures does not hold, for x = 1: the
+  result is -1"; "good: 100 inputs, 100 taken; no counterexample"; and
+  "(share 500 0): a counterexample: the requires of share does not hold".
+- **`fixpt verify` proves.** "`good`: verified (8 obligations proved)";
+  "`bad`: not verified", naming the two branches; the top-level
+  `(share 500 0)` not proved, "the callee's requires". Without z3 (or
+  `FIXPT_SMT`) what the built-in prover cannot settle is "not proved",
+  neither proved nor shown false; the chapter must say which it shows.
+
+The thread to pull: a proposition may call a procedure only if it is
+`pure`, and `pure` asks that it end. So the specification language
+rests on chapters 1 and 3: a procedure that may look, write or spin
+cannot stand as a function in a contract. This is the strongest answer
+to "why work so hard for `pure` without `spin`".
+
+The order of the chapter:
+
+1. A promise the type cannot yet make: the wrong absolute value, `int`
+   to `int`, accepted.
+2. `ensures` and `requires`; `eval` carries them and does not check.
+3. `fixpt test`: a counterexample found by running.
+4. `fixpt verify`: a proof, and a proof that fails.
+5. `assert` and `assume` inside a body (a *harness*: a procedure of
+   `unit` result that asserts what it tests).
+6. Procedures inside propositions (*logic functions*, e.g. `sorted?`),
+   and why they must be pure and end. Fixpt's doc has `insert` keeping a
+   list sorted, and a "not inductive" report worth showing.
+7. (Tabled with predicate types, below: what a test proves.)
+
+Needed first: `tools/check.py` runs only `fixpt eval`. A frame must be
+able to say it is run with `test`, or `verify NAME …` (say
+`<pre class="fx" data-cmd="verify good">`), its output compared whole,
+and the type-first rewriting left off for it.
+
+### Tabled: what a test proves (predicate types)
+
+`(bool (then P …) (else Q …))`, Typed Racket's latent propositions; see
+the first entry under "Coverage" below. Tabled by the author,
+2026-12-17: a user's own `lambda` cannot yet be given such a type (only
+the standard predicates have one; Fixpt's `TODO.md` §54), so the reader
+could not write what the chapter showed. Take it up when Fixpt checks a
+`lambda` against one. Fixpt's doc says such a type is an `ensures` too,
+so it belongs at the end of "The Fine Print" when it comes.
+
 ## Coverage: ideas in FX-26 the book does not touch
 
 From a pass over Fixpt's `docs/fx26.md` (its headings, and every form it
