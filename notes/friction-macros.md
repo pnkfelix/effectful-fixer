@@ -142,7 +142,7 @@ scope.
     `(term 0)` under a `#:lam` is refused: "a (term 1) is expected
     here, and this is a (term 0)". A walk that calls itself at `(+ n
     1)` is accepted (a `letrec` at a `poly` type, `proj`ed).
-19. **But the walk must say `spin`.** "it may not end: nothing smaller,
+19. **But the walk must say `spin`** (not so: see entry 29). "it may not end: nothing smaller,
     or related, is passed by the call of `go` in `go`". The termination
     check does not see that what `unfold` gives is part of what it was
     given. Every walk of a generative recursive type pays this, and the
@@ -262,6 +262,36 @@ untested: `letrec` (the rib in scope of its own inits; it should be `o`
 10: the model checks a dropped operand, since it is a value with a
 type, and says nothing yet of twice), macros that compare names.
 
+## Round 6: the `spin` was mine
+
+The author: "the more you can get rid of that `spin`, the better."
+
+29. **No walk in the model needs `spin`.** Entry 19 was wrong about the
+    cause. Fixpt's document says "size-change sees the conversions as
+    the identity", and it does. What it did not follow was how the
+    model kept an application's two parts: a frozen pair, `(pairof
+    (term v) (term v) acyclic)`, taken apart with `car` and `cdr` of the
+    `tagcase` arm's value. Kept as `(tupleof (term v) (term v))` with
+    the arm naming the fields, `(#:app (f a) …)`, or as a `productof`
+    with `extract`, the same walk is `pure`. With that one change
+    `lams`, `rename`, `weaken`, `my-let*`, `nest`, `apply-all` and
+    `my-let` all check with no `spin` and no `(alloc acyclic)`: every
+    macro in the model is a `pure` procedure that the checker has shown
+    ends. The programs in `notes/macros-model/` are the `pure` ones.
+30. **So expansion in the model always ends, and the type says so.**
+    Fixpt's own transformers may `spin` (entry 14) and are stopped by a
+    limit. A macro that is a `pure` procedure over terms needs no limit.
+31. **A smaller thing for Fixpt, found on the way.** A regular
+    generative tree with `(#:node (pairof tree tree acyclic))`, walked
+    by `(go (car p))` and `(go (cdr p))` of the arm's value `p`, is
+    refused as `pure`: "nothing smaller, or related, is passed by the
+    call of `go` in `go`". The same with `tupleof` or `productof` is
+    accepted. The document lists "the `car` or `cdr` of a pair at an
+    `acyclic` region" among the parts; it seems not to hold for a pair
+    that is itself a part reached through an unseal. Fixpt's own
+    `docs/research/examples/gadts/nest-polyrec.fx` says `spin` on a
+    walk that may not need it.
+
 ## Where this points (mine, to be tested)
 
 - What bothers may be that there are two type systems side by side.
@@ -281,5 +311,5 @@ type, and says nothing yet of twice), macros that compare names.
   `poly` over that type, and the ordinary checker give what `bind`
   gives. What FX-27 would have to add is the bridge (entry 24): a
   transformer written against such a type, and the reader's syntax
-  turned into it and back. And two debts the model shows: `spin` on
-  every walk (19), and no index for the object term's own type.
+  turned into it and back. Round 5 then gave the object term its own type, for building;
+  round 6 took the `spin` away.
