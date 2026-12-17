@@ -5,6 +5,13 @@ whole to `DONE.md`; nothing finished stays here.
 
 ## Waiting on someone
 
+- **Fixpt: a macro as a typed procedure over scoped terms.** Filed
+  2026-12-17 as Fixpt's `docs/requests/macros-as-typed-procedures.md`,
+  in layers: `datum` transformers stay; the main ask is a transformer
+  over terms indexed by their scope, with a bridge from a use's syntax
+  and back; typed code is optional and later. The macros chapter waits
+  on it (see "Tabled: macros").
+
 - **Fixpt: abstraction functions, math types, ghost state.** A challenge
   filed 2026-12-17 as Fixpt's
   `docs/requests/abstraction-functions-and-math-types.md`, in five steps
@@ -108,8 +115,7 @@ a type error. Next: decide with the author what the chapter teaches
 then the frames; then the request to Fixpt for the bridge.
 Round 5, 2026-12-17: the three tests of whether it generalizes all
 passed (`let*` as a telescope, a parallel `let` of any length, a term
-indexed by its own type); programs in `notes/macros-model/`. Next is
-the formal request to Fixpt, when the author says.
+indexed by its own type); programs in `notes/macros-model/`. The request is filed (see "Waiting on someone").
 
 First impressions to test, from three macros only (mine, not his):
 - The shape of a use is written twice: once in the signature, `(_ (x @
