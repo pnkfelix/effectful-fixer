@@ -208,6 +208,60 @@ not reach); binders that carry names for the reader; many binders at
 once and `letrec` (a rib, `(more v)` generalised to a product of
 names); definitions.
 
+## Round 5: does it generalize? Three tests
+
+Asked by the author: "how confident are you that this generalizes?"
+The three places it was most likely to break. The programs are in
+`notes/macros-model/` (`FIXPT=… python3 r.py h.py`, and `i.py`). `more`
+is generative from here on, which keeps the messages short.
+
+25. **`let*`, a telescope of any length: works.** A `(tele v w)` is a
+    list of clauses that starts in scope `v` and ends in scope `w`: each
+    clause holds an init in the scope so far and the rest in one more.
+    `my-let*` takes a `(tele v w)` and a body `(term w)` and gives a
+    `(term v)`, walking the clauses at `(more v)`. `(let* ((x 5) (y x))
+    y)` is built and expands to a `(term none)`. A first init that
+    names `x`, and a body one scope short, are refused by the checker.
+    FX-26 has no GADTs, so the end of the telescope cannot say "here
+    `w` is `v`"; it holds the coercion instead, a `(subr pure ((term
+    w)) (term v))`, which the constructor `end` fills with the
+    identity. That is honest only while nothing else may build an
+    `#:end`: it wants the seal kept in a module.
+26. **A parallel `let` of any number of clauses: works.** A `(rib o v
+    w)` is the same with every init in the outer scope `o`. `(let ((x
+    5) (y 5)) y)` expands to a `(term none)`; `(let ((x 5) (y x)) y)`
+    is refused: "argument 2 is a (rib none …), where a (rib (more none)
+    …) is expected". So the number of binders need not be in a size:
+    the clause list carries its own scope from end to end. (Fixpt's
+    `(bind (x ...) in body)` and `export*`, as types.)
+27. **A term that knows its own type: works for building.** `(code v
+    t)` is a `(term v)` made new, `t` a phantom, with constructors `lit
+    : (code v int)`, `if-code : (code v bool) (code v t) (code v t)` to
+    `(code v t)`, `app`, and `lam`, which hands its body-builder the
+    bound variable as a `(code (more v) a)`, so a variable's type comes
+    from its binder. `(if-code (lit 0) …)`: "a (code none bool) is
+    expected here, and this is a (code none int)". And `my-or` as a
+    procedure of type `(code v bool) (code v bool)` to `(code v bool)`,
+    used with a number: the same message, at the use, about the
+    operand. That is entry 7 answered: the error is the user's, in the
+    user's terms.
+28. **What 27 cannot do.** It is sound by abstraction, not by the
+    checker: inside the constructors the term is untyped and `trust`
+    is believed. A procedure that takes a `(code v t)` *apart* learns
+    nothing of `t` from the tag it finds; that is the GADT refinement
+    Fixpt's `docs/research/gadts.md` proposes and has not built. For a
+    macro this matters less than it sounds: a template builds, and
+    passes operands through whole. Not tried: an effect beside the
+    type, `(code v t e)`; I expect it goes the same way.
+
+Confidence after these (mine): scope, for binding forms of fixed or
+repeated shape, generalizes, on the checker as it is. Types of object
+terms generalize for macros that build and do not inspect. Still
+untested: `letrec` (the rib in scope of its own inits; it should be `o`
+= `w`), definitions, an operand dropped or placed twice (entries 8 to
+10: the model checks a dropped operand, since it is a value with a
+type, and says nothing yet of twice), macros that compare names.
+
 ## Where this points (mine, to be tested)
 
 - What bothers may be that there are two type systems side by side.

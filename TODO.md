@@ -53,7 +53,13 @@ named in Fixpt's `docs/fx26.md`:
 - Rep invariants and abstraction functions: tabled with contracts,
   below.
 
-### Macros: a signature is a type for syntax
+### Tabled: macros (a signature is a type for syntax)
+
+Tabled by the author, 2026-12-17: "maybe we table macros and either
+keep diving into this model, or make a formal Fixpt request". No
+chapter until Fixpt has a bridge from a use's syntax to a typed term.
+The model is being tested further first (`notes/friction-macros.md`),
+then written up as a request to Fixpt.
 
 Separate from modules, and after them. Tried against the same Fixpt:
 
@@ -100,6 +106,10 @@ procedure over it has `(bind x in body)` as its type, a wrong template
 a type error. Next: decide with the author what the chapter teaches
 (`define-syntax` as it is, the model, or the first then the second);
 then the frames; then the request to Fixpt for the bridge.
+Round 5, 2026-12-17: the three tests of whether it generalizes all
+passed (`let*` as a telescope, a parallel `let` of any length, a term
+indexed by its own type); programs in `notes/macros-model/`. Next is
+the formal request to Fixpt, when the author says.
 
 First impressions to test, from three macros only (mine, not his):
 - The shape of a use is written twice: once in the signature, `(_ (x @
