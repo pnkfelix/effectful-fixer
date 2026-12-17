@@ -15,12 +15,12 @@
 <section class="frame">
   <div class="q">
     <p>The fixer has a name and a cut. How do we keep the two together?</p>
-    <pre class="fx">(product (name 'vera) (cut 200))</pre>
+    <pre class="fx">(product (#:name 'vera) (#:cut 200))</pre>
   </div>
   <div class="a">
     <pre class="out">: (productof (#:name symbol) (#:cut int)) ! pure
 #&lt;product of 2&gt;</pre>
-    <p>In a <em>product</em>: several things side by side, each under a label.</p>
+    <p>In a <em>product</em>: several things side by side, each under a label. A label is written with <code>#:</code> in front, so that nobody takes it for the name of something.</p>
   </div>
 </section>
 
@@ -29,14 +29,14 @@
     <p>Its value is not much to look at.</p>
   </div>
   <div class="a">
-    <p>Its type is. <code>(productof (#:name symbol) (#:cut int))</code>: under <code>name</code> a <code>symbol</code>, under <code>cut</code> an <code>int</code>. (FX-26 prints a label with <code>#:</code> in front, so that it is not mistaken for anything else.)</p>
+    <p>Its type is. <code>(productof (#:name symbol) (#:cut int))</code>: under <code>#:name</code> a <code>symbol</code>, under <code>#:cut</code> an <code>int</code>.</p>
   </div>
 </section>
 
 <section class="frame">
   <div class="q">
     <p>How do we get the cut back out?</p>
-    <pre class="fx">(extract (product (name 'vera) (cut 200)) cut)</pre>
+    <pre class="fx">(extract (product (#:name 'vera) (#:cut 200)) #:cut)</pre>
   </div>
   <div class="a">
     <pre class="out">: int ! pure
@@ -48,7 +48,7 @@
 <section class="frame">
   <div class="q">
     <p>And her alias?</p>
-    <pre class="fx">(extract (product (name 'vera) (cut 200)) alias)</pre>
+    <pre class="fx">(extract (product (#:name 'vera) (#:cut 200)) #:alias)</pre>
   </div>
   <div class="a">
     <pre class="out">fixpt: a (productof (#:name symbol) (#:cut int)) has no `alias`</pre>
@@ -59,11 +59,11 @@
 <section class="frame">
   <div class="q">
     <p>That type will be tiresome to write out every time.</p>
-    <pre class="fx" data-keep>(define-type member (productof (name symbol) (cut int)))
+    <pre class="fx" data-keep>(define-type member (productof (#:name symbol) (#:cut int)))
 (define crew (listof member)
-  (list (product (name 'vera) (cut 200))
-        (product (name 'ozzie) (cut 200))
-        (product (name 'kim) (cut 100))))</pre>
+  (list (product (#:name 'vera) (#:cut 200))
+        (product (#:name 'ozzie) (#:cut 200))
+        (product (#:name 'kim) (#:cut 100))))</pre>
   </div>
   <div class="a">
     <pre class="out">crew : (listof member acyclic) ! pure</pre>
@@ -88,7 +88,7 @@
              (lambda (xs)
                (if (null? xs)
                    0
-                   (+ (extract (car xs) cut) (go (cdr xs)))))))
+                   (+ (extract (car xs) #:cut) (go (cdr xs)))))))
     go))
 (payroll crew)</pre>
   </div>
@@ -138,7 +138,7 @@
     <pre class="fx" data-keep>(define-type loot
   (sumof (#:cash int)
          (#:gem symbol)
-         (#:art (productof (title string) (price int)))))</pre>
+         (#:art (productof (#:title string) (#:price int)))))</pre>
   </div>
   <div class="a">
     <p>A piece of loot is cash, with an <code>int</code>; or a gem, with a <code>symbol</code>; or a work of art, with a title and a price.</p>
@@ -165,7 +165,7 @@
     (tagcase l
       (#:cash n n)
       (#:gem stone (if (eq? stone 'diamond) 5000 1000))
-      (#:art a (extract a price)))))</pre>
+      (#:art a (extract a #:price)))))</pre>
   </div>
   <div class="a">
     <pre class="out">worth : (subr pure (loot) int) ! pure</pre>
@@ -177,7 +177,7 @@
   <div class="q">
     <pre class="fx">(worth (sum #:cash 500))
 (worth (sum #:gem 'ruby))
-(worth (sum #:art (product (title "Nighthawks") (price 90000))))</pre>
+(worth (sum #:art (product (#:title "Nighthawks") (#:price 90000))))</pre>
   </div>
   <div class="a">
     <pre class="out">: int ! (read (globals worth))
@@ -404,7 +404,7 @@ early
   (letrec ((go (-&gt; (symbol (listof member)) (oneof false int))
              (lambda (who xs)
                (cond ((null? xs) #f)
-                     ((eq? who (extract (car xs) name)) (extract (car xs) cut))
+                     ((eq? who (extract (car xs) #:name)) (extract (car xs) #:cut))
                      (else (go who (cdr xs)))))))
     go))</pre>
   </div>

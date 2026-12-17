@@ -41,6 +41,10 @@ below).
   effect, a region, a type constructor. A *kind* says which sort of
   description one is (`type`, `effect`, `region`). So "kind" is never
   used loosely ("what kind of thing"): say "sort".
+- A label is always written as a keyword: `(product (#:name 'vera))`,
+  `(productof (#:name symbol))`, `(extract p #:name)`, `(sum #:cash 5)`.
+  Fixpt still takes a bare `name` in some of these; the book does not
+  show it, since it reads as a variable.
 - An effect is a limit on what may be done, said before anything runs:
   an expression "may" read, a procedure "does no more than" its effect.
   Never that it "takes" or "costs" an effect, and never wording that
