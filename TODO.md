@@ -27,6 +27,46 @@ whole to `DONE.md`; nothing finished stays here.
 - He read to the end but only skimmed chapter 10 (`par`), though
   concurrency is what motivated FX-87. It may not be earning its place.
 
+## Coverage: ideas in FX-26 the book does not touch
+
+From a pass over Fixpt's `docs/fx26.md` (its headings, and every form it
+names that no program in the book uses), 2026-12-17, at the author's
+asking. Not a line-by-line reading of that document. Ordered by how much
+each is a type-system idea, which is what the book is for.
+
+- **What a test proves** (Typed Racket's latent propositions): a result
+  type `(bool (then P …) (else Q …))`. Not sugar: it is how every
+  narrowing works (the checkers read each test's facts from its type,
+  none by name). It carries shape facts (`int?`), size facts (`<`, `<=`,
+  which the termination check's counting uses) and length facts. A
+  narrowed *path* (`(car x)`) lasts only until an effect that may write
+  what it reads: types and effects meeting. The book uses `int?`,
+  `symbol?`, `null?` in chapter 7 without saying any of this. A user's
+  own `lambda` cannot yet be given such a type.
+- **Sizes**: `(nlist T n)`, size variables, naturals, `confirm-length`,
+  `narrayof`. The book has `nat` and nothing else.
+- **`anyof`**, unions whose members may overlap, beside `oneof`.
+- **Higher kinds**: `(=> (type) type)`, `dlambda`, type abbreviations and
+  datatypes with parameters. Chapter 6 stops at `type`, `effect`,
+  `region`.
+- **Bounded effect variables**: `(e effect (within E))`.
+- **Generative types** (`define-generative`): abstract, generative and
+  parametric as three separate things; and **lemmas**, `proves`, proofs
+  of subtyping as erased coercions.
+- **Specifications**: `assert`, `assume`, `ensures`, `fixpt verify`.
+- **Regions beyond chapter 5**: places, `letrena`, `letreap`, the order
+  of lifetimes, frozen data's covariance in it, distinct regions.
+- **Control beyond chapter 9**: prompt tags at a region, one-shot and
+  composable continuations, mark keys.
+- **Processes**: `spawn`, `send`, `receive`, transmissible types, `race`,
+  `attempt`, monitors; the `io` effects; effect families.
+- **Modules**: `moduleof`, abstract components, sealing, dependent module
+  types.
+- **Conventions and variadic procedures** (`vlambda`, `define-convention`).
+- **Staging and macros.**
+- Data with less type theory in it: fixed-width integers, floats,
+  bloblets, strings and bytes at a region, arrays, mappings.
+
 ## Open questions
 
 - **What to add.** Left out so far: modules; processes and messages;
