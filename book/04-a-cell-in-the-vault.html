@@ -353,7 +353,7 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
   </div>
   <div class="a">
     <pre class="out">make-meter : (subr (alloc @m) () (subr (maxeff (read @m) (write @m)) () int)) ! pure</pre>
-    <p><code>let</code> gives the name <code>c</code> to a new cell, for as long as the body lasts. And the body is a <code>lambda</code>, which goes on holding <code>c</code> after <code>make-meter</code> has returned.</p>
+    <p><code>let</code>, as in chapter 1, gives the name <code>c</code> to a new cell. And the body is a <code>lambda</code>, which goes on holding <code>c</code> after <code>make-meter</code> has returned.</p>
   </div>
 </section>
 

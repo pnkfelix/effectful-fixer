@@ -440,6 +440,46 @@
 
 <section class="frame">
   <div class="q">
+    <p>Must the look wait? The crew is not going to change tonight.</p>
+    <pre class="fx" data-keep>(define fixed-share (-&gt; (int) int)
+  (let ((crew-size crew-size))
+    (lambda (loot) (quotient loot crew-size))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixed-share : (subr pure (int) int) ! (read (globals crew-size))</pre>
+    <p>It need not. <code>(let ((name value)) body)</code> gives a name to a value for as long as the body lasts. Here the body is the <code>lambda</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>There are two <code>crew-size</code>s in <code>(crew-size crew-size)</code>.</p>
+  </div>
+  <div class="a">
+    <p>The second is the global, and that is the look. The first is a new name, the <code>let</code>'s own, for what the look found. Inside the <code>lambda</code>, <code>crew-size</code> means the <code>let</code>'s: a <code>4</code> that was fetched once and is carried along.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>We wrote the arrow, and this time it was accepted.</p>
+  </div>
+  <div class="a">
+    <p>Read the whole line. The type is <code>(subr pure (int) int)</code>: calling <code>fixed-share</code> looks at nothing. But defining it was not pure. The look has moved <em>out</em> of the procedure, to the other side of the bang.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So we may choose when to pay.</p>
+  </div>
+  <div class="a">
+    <p>Once, when the procedure is made; or every time it is called. The look must be taken somewhere, and wherever it is taken, it shows.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
     <p>Must we always find and list every global ourselves?</p>
     <pre class="fx" data-keep>(define* share (-&gt; (int) int)
   (lambda (loot) (quotient loot crew-size)))</pre>
@@ -461,7 +501,32 @@
 
 <section class="frame">
   <div class="q">
-    <p>What is <code>(share (double take))</code>?</p>
+    <p>Does it matter which we choose? Suppose a fifth joins the crew.</p>
+    <pre class="fx">(define crew-size int 5)
+(share take)
+(fixed-share take)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">; `crew-size` redefined: every use sees the new one
+crew-size : int ! pure
+100 : int ! (read (globals crew-size share take))
+125 : int ! (read (globals fixed-share take))</pre>
+    <p>It matters. <code>share</code> looks each time it is called, finds five, and says <code>100</code>. <code>fixed-share</code> looked once, when there were four, and still says <code>125</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And the types said which was which.</p>
+  </div>
+  <div class="a">
+    <p>Before anybody joined. A procedure whose type reads <code>crew-size</code> will notice a change to it. A procedure that is pure when called cannot.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>With the crew still at four: what is <code>(share (double take))</code>?</p>
     <pre class="fx">(share (double take))</pre>
   </div>
   <div class="a">
