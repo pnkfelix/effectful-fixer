@@ -440,7 +440,7 @@ tock : (subr (maxeff (read @south) (write @south)) () int) ! (maxeff (alloc @sou
 </section>
 
 <aside class="law">
-  <h2>The Eighth Law</h2>
+  <h2>The First Commandment</h2>
   <p>When the body does not care, let the caller choose:<br>
     a type, a region, or an effect.</p>
 </aside>
@@ -624,7 +624,7 @@ tock : (subr (maxeff (read @south) (write @south)) () int) ! (maxeff (alloc @sou
 
 <section class="frame">
   <div class="q">
-    <p>The Eighth Law: when the body does not care, let the caller choose. May the caller choose a description function?</p>
+    <p>The First Commandment: when the body does not care, let the caller choose. May the caller choose a description function?</p>
     <pre class="fx" data-keep>(define with-it (poly ((f (=&gt; (type) type)) (a type) (e effect))
                   (subr e ((f a) (subr e ((f a)) a)) a))
   (lambda (x open) (open x)))</pre>

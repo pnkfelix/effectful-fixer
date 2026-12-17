@@ -32,7 +32,7 @@ look. There is nothing to build.
 | [9. The Getaway](book/09-the-getaway.html) | `cwcc`; `goto` and `comefrom`; escape tags and `prompt` |
 | [10. All at Once](book/10-all-at-once.html) | `par` and interference; I-cells |
 | [11. The Front](book/11-the-front.html) | `module`, `with`, `moduleof`; a type hidden (`abs`) and where it may go; `select`; a type made new (`define-generative`); hidden and new as two things |
-| [The Laws](book/12-the-laws.html) | all fourteen |
+| [The Laws and Commandments](book/12-the-laws.html) | all twelve laws and two commandments |
 
 ## What is in this repository
 

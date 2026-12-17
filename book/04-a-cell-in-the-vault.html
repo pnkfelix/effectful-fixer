@@ -193,7 +193,7 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
     <p>Were the definitions themselves effects on the vault?</p>
   </div>
   <div class="a">
-    <p>No. Both are pure. Remember the Second Law: the reading and writing wait in the types.</p>
+    <p>No. Both are pure. Remember the Law of <code>lambda</code>: the reading and writing wait in the types.</p>
   </div>
 </section>
 
@@ -315,7 +315,7 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
 </section>
 
 <aside class="law">
-  <h2>The Sixth Law</h2>
+  <h2>The Law of the Cell</h2>
   <p>A cell lives at a region.<br>
     To make one is <code>alloc</code>, to look inside is <code>read</code>, to change it is <code>write</code>;<br>
     and every effect names the region, never the cell.</p>
@@ -463,7 +463,7 @@ balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pr
     <p>And what must such a procedure say?</p>
   </div>
   <div class="a">
-    <p><code>spin</code>. The Fourth Law has no exceptions.</p>
+    <p><code>spin</code>. The Law of <code>spin</code> has no exceptions.</p>
   </div>
 </section>
 
