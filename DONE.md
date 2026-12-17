@@ -4,6 +4,14 @@ Finished items, moved here whole from `TODO.md`, newest first.
 
 ## 2026-12-17
 
+- **Description functions.** Chapter 6 ends with `dlambda` and the arrow
+  kinds: an effect family `rw`, a type function `change`, kind errors,
+  the short form `(define-type (pile (a type)) …)`, a procedure
+  polymorphic in a type constructor (`with-it`, which needs `proj`), and
+  why a description cannot go round for ever (`loop`, `(fix id)`). Fixpt
+  infers a description function only against a generative type, never a
+  transparent one, so `proj` is needed; that bridge to modules is still
+  to be used when modules are written.
 - **Self-reference and `allof`.** Chapter 3 says why a loop through a
   global is serious, with a knot tied by redefinition. Chapter 7 has
   `allof` (the fence's `skim`, the vault door's `flip`, `bump`), what it

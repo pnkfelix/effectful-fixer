@@ -89,47 +89,6 @@ able to say it is run with `test`, or `verify NAME …` (say
 `<pre class="fx" data-cmd="verify good">`), its output compared whole,
 and the type-first rewriting left off for it.
 
-### Description functions: `dlambda` and the kind `(=> (k …) k)`
-
-Before modules (the author, 2026-12-17: "maybe that's more important
-than modules ... or maybe do dlambda first"). It finishes what chapter 6
-began: a type is a description, an effect is one, and so is a function
-from descriptions to descriptions; its kind is `(=> (type) type)` and
-the like. It needs nothing from modules, and modules need it. Either
-the end of chapter 6 or a short chapter of its own straight after.
-
-Tried against Fixpt `1ecf96b`, all accepted:
-
-```
-(define-type rw (dlambda ((r region)) (maxeff (read r) (write r))))
-(define bump! (poly ((r region)) (subr (rw r) ((ref int r)) unit))
-  (lambda (c) (set c (+ 1 (get c)))))
-(define-type pair-of (dlambda ((a type)) (productof (#:left a) (#:right a))))
-(define twins (pair-of symbol) (product (#:left 'ada) (#:right 'bea)))
-(define-type (box-of (a type)) (productof (#:it a)))
-(define first-of (poly ((f (=> (type) type)) (a type)) (-> ((-> ((f a)) a) (f a)) a))
-  (lambda (open x) (open x)))
-((proj first-of (dlambda ((a type)) (listof a)) symbol)
- (lambda ((xs (listof symbol))) (car xs)) (list 'ada 'bea))
-```
-
-- `bump!` prints with `(rw r)` worked out: `(subr (maxeff (read r)
-  (write r)) …)`. An *effect family*: a function from a region to an
-  effect. `twins` prints as the product: a `dlambda` applied reduces.
-- `first-of` keeps `(f a)` in its type, and `proj` must be given `f`:
-  Fixpt infers a function only against a generative type, never a
-  transparent one (its doc's "Inferred first-order only").
-- `(pair-of pure)` is refused: "`pure` is not a type". Kinds are checked.
-- `listof` itself is `(=> (type region) type)`, by the doc.
-- The doc says a type that recurs through applications alone is refused
-  (`(define-type (fix (f (=> (type) type))) (f (fix f)))`); defined
-  alone it printed nothing and no error here, so where it is refused is
-  to be found before the book says so. It is the `self` of chapter 7 one
-  level up, and worth a frame if it can be shown.
-- The bridge to modules is the doc's table, "Abstract, generative,
-  parametric: three things, not one": `dlambda` is parametric and hides
-  nothing.
-
 ### Modules: a type nobody outside can see into
 
 Raised by the author, 2026-12-17 ("macros. And modules. Maybe together

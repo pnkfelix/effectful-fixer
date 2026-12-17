@@ -503,7 +503,193 @@ tock : (subr (maxeff (read @south) (write @south)) () int) ! (maxeff (alloc @sou
     <p>Three chapters of procedures, and they were all one procedure.</p>
   </div>
   <div class="a">
-    <p>With one type that says, for all of them at once: I end when my list does, and I do what my guest does, and nothing else.</p>
+    <p>With one type that says, for all of them at once: I end when my list does, and I do no more than my guest may.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p><code>(maxeff (read r) (write r))</code>. We have written that three times in this chapter.</p>
+  </div>
+  <div class="a">
+    <p>And will again. Something too long to write twice wants a name. But this one has an <code>r</code> in it, and the <code>r</code> is a different region each time.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then the name must be given the <code>r</code>.</p>
+    <pre class="fx" data-keep>(define-type rw (dlambda ((r region)) (maxeff (read r) (write r))))</pre>
+  </div>
+  <div class="a">
+    <p><code>define-type</code> gives a description a name. And <code>dlambda</code> is to descriptions what <code>lambda</code> is to values: given a region <code>r</code>, this one gives an effect. FX-26 says nothing back. Nothing was made, and nothing can be run.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Use it.</p>
+    <pre class="fx">(define reset! (poly ((r region)) (subr (rw r) ((ref int r)) unit))
+  (lambda (c) (set c 0)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">reset! : (poly ((r region)) (subr (maxeff (read r) (write r)) ((ref int r)) unit)) ! pure</pre>
+    <p>Accepted. And look at what was printed: not <code>(rw r)</code>, but what <code>(rw r)</code> comes to. Applying a <code>dlambda</code> is worked out by the checker, on the spot.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But <code>reset!</code> never reads the cell.</p>
+  </div>
+  <div class="a">
+    <p>No. And its type says it may. Remember chapter 1: an effect is a limit. A procedure that does less than its type allows has told no lie.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is there a <code>dlambda</code> that gives a type?</p>
+    <pre class="fx" data-keep>(define-type change (dlambda ((a type)) (-&gt; (a) a)))
+(define double (change int) (lambda (n) (* n 2)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">double : (subr pure (int) int) ! pure</pre>
+    <p><code>(change int)</code> comes to <code>(-&gt; (int) int)</code>, a procedure that gives back the sort of thing it was given.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p><code>rw</code> is not an effect, and <code>change</code> is not a type. What are they?</p>
+  </div>
+  <div class="a">
+    <p>Descriptions still, but of other kinds. <code>rw</code> is given a region and gives an effect: its kind is <code>(=&gt; (region) effect)</code>. <code>change</code> is given a type and gives a type: <code>(=&gt; (type) type)</code>. They are <em>description functions</em>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Does FX-26 know those kinds?</p>
+    <pre class="fx">(define f (-&gt; (change) int) (lambda (n) 1))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `change` is a description function, of kind (=&gt; (type) type): it is applied, `(change …)`</pre>
+    <p>It knows, and says so. A description function is not a type until it has been given what it asks for.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And if it is given the wrong sort of thing?</p>
+    <pre class="fx">(define f (change pure) (lambda (n) n))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `pure` is not a type</pre>
+    <p>A type was wanted, and <code>pure</code> is an effect.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Or put where the wrong sort of thing belongs?</p>
+    <pre class="fx">(define f (subr (change int) (int) int) (lambda (n) n))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `(dlambda ((a type)) (subr pure (a) a))` gives a description of kind type, not an effect</pre>
+    <p>A <code>subr</code> wants an effect first, and <code>(change int)</code> comes to a type. Kinds are checked as types are, and for the same reason.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Have we met a description function before this page?</p>
+  </div>
+  <div class="a">
+    <p>Since chapter 2. <code>listof</code> is given a type and gives a type. <code>ref</code> is given a type and a region. Those came with FX-26. <code>change</code> is ours.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>There is a shorter way to write one.</p>
+    <pre class="fx" data-keep>(define-type (pile (a type)) (listof a))
+(define spots (pile symbol) (list 'roof 'alley))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">spots : (listof symbol acyclic) ! pure</pre>
+    <p>A <code>pile</code> of anything is a list of it. The name and what it is given are written together, as they will be used. And again FX-26 prints what <code>(pile symbol)</code> comes to.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>The Eighth Law: when the body does not care, let the caller choose. May the caller choose a description function?</p>
+    <pre class="fx" data-keep>(define with-it (poly ((f (=&gt; (type) type)) (a type) (e effect))
+                  (subr e ((f a) (subr e ((f a)) a)) a))
+  (lambda (x open) (open x)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">with-it : (poly ((f (=&gt; (type) type)) (a type) (e effect)) (subr e ((f a) (subr e ((f a)) a)) a)) ! pure</pre>
+    <p>For any <code>f</code> that makes a type from a type, any <code>a</code>, and any effect <code>e</code>: given an <code>a</code> kept in an <code>f</code>, and a way to get it out that does no more than <code>e</code>, <code>with-it</code> gets it out. It does not care what the thing is kept in.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A pile, opened with <code>car</code>. A cell, opened with <code>get</code>.</p>
+    <pre class="fx">((proj with-it pile int pure) cuts car)
+((proj with-it (dlambda ((a type)) (ref a @vault)) int (read @vault)) stash get)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals cuts with-it))
+200
+: int ! (maxeff (read @vault) (read (globals stash with-it)))
+0</pre>
+    <p>A pile is a list, so <code>cuts</code> will do for one. One procedure for both. We had to say which <code>f</code>, with <code>proj</code>: FX-26 will find a type or an effect from what it is handed, but it will not guess a description function.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A <code>lambda</code> can call itself, and go round for ever. Can a <code>dlambda</code>?</p>
+    <pre class="fx">(define-type loop (dlambda ((a type)) (loop a)))
+(define x (loop int) 5)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `loop` is not a description function</pre>
+    <p>It cannot so much as name itself.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then by way of another. <code>(fix f)</code> is <code>f</code> of <code>(fix f)</code>; and <code>id</code> gives back what it is given.</p>
+    <pre class="fx">(define-type (fix (f (=&gt; (type) type))) (f (fix f)))
+(define-type id (dlambda ((a type)) a))
+(define x (fix id) 5)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: a recursive type must be built from a constructor, not only from names</pre>
+    <p>Refused. <code>(fix id)</code> would be <code>(id (fix id))</code>, which is <code>(fix id)</code> again: a description that never comes to anything.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So there is no <code>spin</code> among descriptions.</p>
+  </div>
+  <div class="a">
+    <p>There cannot be. A procedure that may not end says so in its type, and someone decides whether to wait. But descriptions are worked out by the checker, before anything runs, and there is nobody to say <code>spin</code> to. The checker must always finish.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A value has a type. A description has a kind.</p>
+  </div>
+  <div class="a">
+    <p>And a description function is a description whose kind has an arrow in it.</p>
   </div>
 </section>
 

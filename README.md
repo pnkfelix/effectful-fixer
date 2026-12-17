@@ -26,7 +26,7 @@ look. There is nothing to build.
 | [3. Again, and Again, and Will It Ever End?](book/03-again-and-again.html) | recursion; `spin`; `letrec`; what the termination check sees |
 | [4. A Cell in the Vault](book/04-a-cell-in-the-vault.html) | `ref`, `new`, `get`, `set`; regions; `alloc`, `read`, `write` |
 | [5. What Happens in the Region](book/05-what-happens-in-the-region.html) | masking; `letregion` |
-| [6. One Plan, Many Jobs](book/06-one-plan-many-jobs.html) | `poly` over types, effects and regions; `proj` |
+| [6. One Plan, Many Jobs](book/06-one-plan-many-jobs.html) | `poly` over types, effects and regions; `proj`; descriptions and kinds; `dlambda` |
 | [7. The Take](book/07-the-take.html) | products, sums, `tagcase`, `define-datatype`, `oneof`, `allof`, recursive types, self-application and the Y combinator |
 | [8. On Ice](book/08-on-ice.html) | lists that can be written; cycles; `letfreeze`, `const`, `acyclic` |
 | [9. The Getaway](book/09-the-getaway.html) | `cwcc`; `goto` and `comefrom`; escape tags and `prompt` |

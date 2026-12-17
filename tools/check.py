@@ -125,7 +125,11 @@ def check(path, fix):
         if m.group(1) != "fx" or "data-no-run" in m.group(2):
             continue
         program = prelude + html.unescape(m.group(3)) + "\n"
-        actual = run(program)[prelude_out:]
+        lines = run(program)
+        # An error found before anything ran comes with none of the
+        # earlier forms' lines before it.
+        early = [k for k, l in enumerate(lines[:prelude_out]) if l.startswith("fixpt:")]
+        actual = lines[early[0]:] if early else lines[prelude_out:]
         if "data-keep" in m.group(2):
             prelude, prelude_out = program, prelude_out + len(actual)
         nxt = pres[n + 1] if n + 1 < len(pres) else None
