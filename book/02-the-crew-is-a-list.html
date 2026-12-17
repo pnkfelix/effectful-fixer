@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. The Crew Is a List — The Effectful Fixer</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main>
+<nav class="pager"><a href="01-what-you-get.html">&larr; 1. What You Get, and What It Took</a><a href="../index.html">Contents</a><a href="03-again-and-again.html">3. Again, and Again, and Will It Ever End? &rarr;</a></nav>
+<h1>2. The Crew Is a List</h1>
+
+<section class="frame">
+  <div class="q">
+    <p>Who is in on the job?</p>
+    <pre class="fx">(list 'driver 'fixer 'lookout)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(driver fixer lookout) : (listof symbol acyclic) ! pure</pre>
+    <p>A driver, a fixer and a lookout: a <em>list</em> of three symbols.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Read its type.</p>
+  </div>
+  <div class="a">
+    <p><code>(listof symbol acyclic)</code>: a list, every member of which is a <code>symbol</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And <code>acyclic</code>?</p>
+  </div>
+  <div class="a">
+    <p>It says <em>where</em> the list is, and that the list is finished: built once, never to be changed. That word turns out to matter a great deal, in chapters 3 and 8. For now, read it as &quot;an ordinary list&quot;.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Let us keep the crew.</p>
+    <pre class="fx" data-keep>(define crew (listof symbol)
+  (list 'driver 'fixer 'lookout))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">crew : (listof symbol acyclic) ! pure</pre>
+    <p>We wrote <code>(listof symbol)</code> and FX-26 wrote back <code>(listof symbol acyclic)</code>. The short form means the long one.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Who is first?</p>
+    <pre class="fx">(car crew)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">driver : symbol ! (read (globals crew))</pre>
+    <p>The <code>driver</code>. <code>car</code> gives the first member of a list.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And everyone else?</p>
+    <pre class="fx">(cdr crew)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(fixer lookout) : (listof symbol acyclic) ! (read (globals crew))</pre>
+    <p><code>(fixer lookout)</code>. <code>cdr</code> gives the rest of a list, which is a list again.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(car (cdr crew))</code>?</p>
+    <pre class="fx">(car (cdr crew))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixer : symbol ! (read (globals crew))</pre>
+    <p>The <code>fixer</code>: the first of the rest.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(cdr (cdr (cdr crew)))</code>?</p>
+    <pre class="fx">(cdr (cdr (cdr crew)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">() : (listof symbol acyclic) ! (read (globals crew))</pre>
+    <p><code>()</code>, the list with nobody in it. It is still a <code>(listof symbol acyclic)</code>. An empty crew is a crew.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How do we write the empty list ourselves?</p>
+  </div>
+  <div class="a">
+    <p><code>nil</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How do we ask whether a list is empty?</p>
+    <pre class="fx">(null? crew)
+(null? (cdr (cdr (cdr crew))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#f : bool ! (read (globals crew))
+#t : bool ! (read (globals crew))</pre>
+    <p>With <code>null?</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>The crew needs a safecracker.</p>
+    <pre class="fx">(cons 'safecracker crew)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(safecracker driver fixer lookout) : (pairof symbol (listof symbol acyclic) acyclic) ! (read (globals crew))</pre>
+    <p><code>cons</code> puts one more on the front.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>That is not the type we expected.</p>
+  </div>
+  <div class="a">
+    <p>It is better. A <code>(pairof symbol (listof symbol acyclic) acyclic)</code> is a <em>pair</em>: a first thing, a <code>symbol</code>, and a rest, a list of symbols. A pair is a list that is certainly not empty.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Will a pair do where a list is wanted?</p>
+    <pre class="fx">(the (listof symbol) (cons 'safecracker crew))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(safecracker driver fixer lookout) : (listof symbol acyclic) ! (read (globals crew))</pre>
+    <p>Yes. Knowing more never hurts.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Did <code>cons</code> change the crew?</p>
+    <pre class="fx">(cons 'safecracker crew)
+crew</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(safecracker driver fixer lookout) : (pairof symbol (listof symbol acyclic) acyclic) ! (read (globals crew))
+(driver fixer lookout) : (listof symbol acyclic) ! (read (globals crew))</pre>
+    <p>No. <code>cons</code> made a new pair whose rest <em>is</em> the old crew. The old crew is as it was. Remember the word <code>acyclic</code>: nobody changes this list.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How is a list of one built from nothing?</p>
+    <pre class="fx">(cons 'fixer nil)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(fixer) : (pairof symbol (listof symbol acyclic) acyclic) ! pure</pre>
+    <p>By putting one on the front of <code>nil</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then what is <code>(list &#x27;driver &#x27;fixer &#x27;lookout)</code>, really?</p>
+    <pre class="fx">(cons 'driver (cons 'fixer (cons 'lookout nil)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(driver fixer lookout) : (pairof symbol (pairof symbol (pairof symbol (listof symbol acyclic) acyclic) acyclic) acyclic) ! pure</pre>
+    <p>Three <code>cons</code>es and a <code>nil</code>. And the type, which forgets nothing, says so: a pair whose rest is a pair whose rest is a pair.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Third Law</h2>
+  <p>A list is <code>nil</code>, or it is a pair: a first thing, and the rest of the list.<br>
+    <code>car</code> gives the first thing. <code>cdr</code> gives the rest.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>May the lookout bring a number?</p>
+    <pre class="fx">(list 'driver 'fixer 7)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: a symbol is expected here, and this is a int</pre>
+    <p>No. A <code>(listof symbol …)</code> holds symbols. Every member of a list has the list&#x27;s one type.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then how do we keep each one&#x27;s cut of the take?</p>
+    <pre class="fx" data-keep>(define cuts (listof int) (list 200 200 100))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">cuts : (listof int acyclic) ! pure</pre>
+    <p>In a list of its own, of another type.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can there be a list of lists?</p>
+    <pre class="fx">(list crew (list 'inside-man))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">((driver fixer lookout) (inside-man)) : (listof (listof symbol acyclic) acyclic) ! (read (globals crew))</pre>
+    <p>Certainly. Read the type from the inside out: a list of lists of symbols.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Here is a procedure.</p>
+    <pre class="fx" data-keep>(define second (-&gt; ((listof symbol)) symbol)
+  (lambda (xs) (car (cdr xs))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">second : (subr pure ((listof symbol acyclic)) symbol) ! pure</pre>
+    <p>It takes a list of symbols and gives its second member. It is pure when called: it looks at no global, only at what it is given.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is taking a list apart not a kind of looking?</p>
+  </div>
+  <div class="a">
+    <p>It is, and FX-26 knows it. But an <code>acyclic</code> list never changes, so no look at it can ever come out differently, and nobody needs to be told. Chapter 8 has lists that are not so calm.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(second crew)</code>?</p>
+    <pre class="fx">(second crew)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixer : symbol ! (read (globals crew second))</pre>
+    <p>The <code>fixer</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(second (list &#x27;driver))</code>?</p>
+    <pre class="fx">(second (list 'driver))</pre>
+  </div>
+  <div class="a">
+    <pre class="out"> : symbol ! (read (globals second))
+! evaluation failed: car or cdr of a non-pair</pre>
+    <p>There is no answer.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But it checked! There is a type and an effect, and then nothing.</p>
+  </div>
+  <div class="a">
+    <p>It checked because <code>(list &#x27;driver)</code> is a list of symbols, and that is all <code>second</code> asked for. The type <code>symbol</code> says what kind of answer there is, <em>if</em> there is one. Here there was nobody second, and the run failed.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So the checker does not promise an answer.</p>
+  </div>
+  <div class="a">
+    <p>It promises that no answer will be the wrong kind of thing, and that no job takes more than its type says. A failure takes nothing; it only stops.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Could <code>second</code> have asked for a list long enough?</p>
+  </div>
+  <div class="a">
+    <p>It could have asked for a <code>pairof</code> whose rest is a <code>pairof</code>. Most procedures do not bother; they ask <code>null?</code> first. We shall do that all through the next chapter.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is this a list?</p>
+    <pre class="fx">(cons 'driver 'fixer)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(driver . fixer) : (pairof symbol symbol acyclic) ! pure</pre>
+    <p>No. It is a pair, but its rest is a <code>symbol</code> and not a list. A pair is only two things, side by side. It is a list when its rest is one.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What are <code>length</code>, <code>append</code> and <code>reverse</code> for?</p>
+    <pre class="fx">(length crew)
+(append crew (list 'inside-man))
+(reverse crew)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">3 : nat ! (read (globals crew))
+(driver fixer lookout inside-man) : (listof symbol acyclic) ! (read (globals crew))
+(lookout fixer driver) : (listof symbol acyclic) ! (read (globals crew))</pre>
+    <p>Counting a list, joining two, and turning one around. They come with FX-26. (A count is a <code>nat</code>: it is never less than nothing.)</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Could we have written them ourselves?</p>
+  </div>
+  <div class="a">
+    <p>Not yet. <code>length</code> must look at a list of any length at all, so it must do the same thing again, and again, until the list runs out.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And can it be sure the list runs out?</p>
+  </div>
+  <div class="a">
+    <p>That is the right question. Turn the page.</p>
+  </div>
+</section>
+
+<nav class="pager"><a href="01-what-you-get.html">&larr; 1. What You Get, and What It Took</a><a href="../index.html">Contents</a><a href="03-again-and-again.html">3. Again, and Again, and Will It Ever End? &rarr;</a></nav>
+</main>
+</body>
+</html>

@@ -13,51 +13,70 @@ and concern a crew, a vault and a take.
 
 ## Reading it
 
-- [`book.html`](book.html) is the whole book on one page, questions left
-  and answers right. Open it in a browser.
-- The chapters are Markdown, in [`book/`](book/), and read well enough as
-  they are: a quoted paragraph is a question, and what follows is its
-  answer.
+The book is HTML, written by hand: open [`index.html`](index.html) in a
+browser. Each chapter is a page in [`book/`](book/), with the question on
+the left and the answer on the right, and `book/book.css` is how they
+look. There is nothing to build.
 
-| | |
+| Page | Covers |
 | - | - |
-| [Before You Begin](book/00-before-you-begin.md) | how to read the book |
-| [1. What You Get, and What It Took](book/01-what-you-get.md) | values, types and effects; `define`, `lambda`, latent effects, `define*` |
-| [2. The Crew Is a List](book/02-the-crew-is-a-list.md) | `cons`, `car`, `cdr`, `nil`; `listof` and `pairof`; what a type does not promise |
-| [3. Again, and Again, and Will It Ever End?](book/03-again-and-again.md) | recursion; `spin`; `letrec`; what the termination check sees |
-| [4. A Cell in the Vault](book/04-a-cell-in-the-vault.md) | `ref`, `new`, `get`, `set`; regions; `alloc`, `read`, `write` |
-| [5. What Happens in the Region](book/05-what-happens-in-the-region.md) | masking; `letregion` |
-| [6. One Plan, Many Jobs](book/06-one-plan-many-jobs.md) | `poly` over types, effects and regions; `proj` |
-| [7. The Take](book/07-the-take.md) | products, sums, `tagcase`, `define-datatype`, `oneof`, recursive types |
-| [8. On Ice](book/08-on-ice.md) | lists that can be written; cycles; `letfreeze`, `const`, `acyclic` |
-| [9. The Getaway](book/09-the-getaway.md) | `cwcc`; `goto` and `comefrom`; escape tags and `prompt` |
-| [10. All at Once](book/10-all-at-once.md) | `par` and interference; I-cells |
-| [The Laws](book/11-the-laws.md) | all twelve |
+| [Before You Begin](book/00-before-you-begin.html) | how to read the book |
+| [1. What You Get, and What It Took](book/01-what-you-get.html) | values, types and effects; `define`, `lambda`, latent effects, `define*` |
+| [2. The Crew Is a List](book/02-the-crew-is-a-list.html) | `cons`, `car`, `cdr`, `nil`; `listof` and `pairof`; what a type does not promise |
+| [3. Again, and Again, and Will It Ever End?](book/03-again-and-again.html) | recursion; `spin`; `letrec`; what the termination check sees |
+| [4. A Cell in the Vault](book/04-a-cell-in-the-vault.html) | `ref`, `new`, `get`, `set`; regions; `alloc`, `read`, `write` |
+| [5. What Happens in the Region](book/05-what-happens-in-the-region.html) | masking; `letregion` |
+| [6. One Plan, Many Jobs](book/06-one-plan-many-jobs.html) | `poly` over types, effects and regions; `proj` |
+| [7. The Take](book/07-the-take.html) | products, sums, `tagcase`, `define-datatype`, `oneof`, recursive types |
+| [8. On Ice](book/08-on-ice.html) | lists that can be written; cycles; `letfreeze`, `const`, `acyclic` |
+| [9. The Getaway](book/09-the-getaway.html) | `cwcc`; `goto` and `comefrom`; escape tags and `prompt` |
+| [10. All at Once](book/10-all-at-once.html) | `par` and interference; I-cells |
+| [The Laws](book/11-the-laws.html) | all twelve |
+
+## Writing it
+
+A chapter is a run of frames, and now and then a law:
+
+```html
+<section class="frame">
+  <div class="q">
+    <p>What is in the stash?</p>
+    <pre class="fx">(get stash)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">0 : int ! (maxeff (read @vault) (read (globals stash)))</pre>
+    <p><code>0</code>. <code>get</code> looks inside a cell.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Sixth Law</h2>
+  <p>A cell lives at a region. …</p>
+</aside>
+```
 
 ## Every example was run
 
-A fenced `scheme` block in a chapter is a program, and the `text` block
-after it is what `fixpt eval` printed for it, refusals included.
-`tools/check.py` runs them all again and compares:
+A `<pre class="fx">` in a chapter is a program, and the `<pre
+class="out">` after it is what `fixpt eval` printed for it, refusals
+included. `tools/check.py` runs them all again and compares:
 
 ```
 $ FIXPT=path/to/fixpt/target/release/fixpt tools/check.py
 ok
 ```
 
-- A block marked `scheme keep` stays defined for the rest of its chapter;
+- `<pre class="fx" data-keep>` stays defined for the rest of its chapter;
   each chapter starts afresh.
-- `scheme no-run` is shown and not run.
+- `<pre class="fx" data-no-run>` is shown and not run.
 - An error's place in its file (`job.fx:3:14:`) is left out of the book.
-- `tools/check.py --fix` rewrites the `text` blocks from what Fixpt
-  prints now. Read the difference before keeping it: the prose around a
-  block says what the block shows.
+- `tools/check.py --fix` rewrites the `out` blocks from what Fixpt prints
+  now. Read the difference before keeping it: the prose around a block
+  says what the block shows.
 
 The output in the book is from Fixpt at commit `1ecf96b` (2026-12-16).
 FX-26 is still being designed, and its messages and types change; when
 they do, `tools/check.py` says where the book has fallen behind.
-
-`tools/build.py` makes `book.html` again from the chapters.
 
 ## What is not in it
 

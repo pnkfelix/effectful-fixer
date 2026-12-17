@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. All at Once — The Effectful Fixer</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main>
+<nav class="pager"><a href="09-the-getaway.html">&larr; 9. The Getaway</a><a href="../index.html">Contents</a><a href="11-the-laws.html">The Laws &rarr;</a></nav>
+<h1>10. All at Once</h1>
+
+<section class="frame">
+  <div class="q">
+    <p>The night of the job.</p>
+    <pre class="fx" data-keep>(define stash (ref int @vault) (new 500))
+(define till (ref int @till) (new 20))
+(define cuts (listof int) (list 200 200 100))
+(define total (-&gt; ((listof int)) int)
+  (letrec ((add (-&gt; ((listof int)) int)
+             (lambda (xs)
+               (if (null? xs)
+                   0
+                   (+ (car xs) (add (cdr xs)))))))
+    add))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">stash : (ref int @vault) ! (alloc @vault)
+till : (ref int @till) ! (alloc @till)
+cuts : (listof int acyclic) ! pure
+total : (subr pure ((listof int acyclic)) int) ! pure</pre>
+    <p>Five hundred in the vault, twenty in the till, three cuts, and a pure way to add.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Kim adds up the cuts. Ozzie adds up the expenses. Must Ozzie wait for Kim?</p>
+    <pre class="fx">(par ((a (total cuts))
+      (b (total (list 30 12 8))))
+  (- a b))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">450 : int ! (read (globals cuts total))</pre>
+    <p>No. <code>par</code> is like <code>let</code>: it gives the names <code>a</code> and <code>b</code> to two answers, and then does its body. But the two answers may be worked out <em>at the same time</em>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How can we be sure the answer is the same as if they had taken turns?</p>
+  </div>
+  <div class="a">
+    <p>What does each one take?</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Each calls <code>total</code>, which is pure when called.</p>
+  </div>
+  <div class="a">
+    <p>Then neither can see anything the other does. Side by side, one after the other, either one first: nobody could ever tell. That has been the meaning of <code>pure</code> since the first page.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Kim and Ozzie both read the stash.</p>
+    <pre class="fx">(par ((a (get stash))
+      (b (get stash)))
+  (+ a b))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">1000 : int ! (maxeff (read @vault) (read (globals stash)))</pre>
+    <p>Two looks at one cell. Looking does not disturb.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Kim empties the stash while Ozzie reads it.</p>
+    <pre class="fx">(par ((a (begin (set stash 0) 1))
+      (b (get stash)))
+  (+ a b))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `par`'s branches interfere: one has (write @vault) and another (read @vault), so the answer could depend on which runs first</pre>
+    <p>Refused.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>&quot;The answer could depend on which runs first.&quot;</p>
+  </div>
+  <div class="a">
+    <p>If Ozzie looks first, <code>b</code> is <code>500</code>. If Kim writes first, <code>b</code> is <code>0</code>. A program that gives <code>501</code> on some nights and <code>1</code> on others is not a plan.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Who told FX-26 that the two would collide?</p>
+  </div>
+  <div class="a">
+    <p>Nobody examined what the branches <em>do</em>. It read their effects: one has <code>(write @vault)</code>, another <code>(read @vault)</code>. That was enough.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Both write?</p>
+    <pre class="fx">(par ((a (begin (set stash 0) 1))
+      (b (begin (set stash 9) 2)))
+  (+ a b))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `par`'s branches interfere: one has (write @vault) and another (write @vault), so the answer could depend on which runs first</pre>
+    <p>Worse. Whoever goes last decides what is left in the vault.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Kim empties the stash while Ozzie empties the till.</p>
+    <pre class="fx">(par ((a (begin (set stash 0) 1))
+      (b (begin (set till 0) 2)))
+  (+ a b))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">3 : int ! (maxeff (write @vault) (write @till) (read (globals stash till)))</pre>
+    <p>Accepted. Two writes, and they cannot meet: one is at <code>@vault</code> and one at <code>@till</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So this is what regions were for.</p>
+  </div>
+  <div class="a">
+    <p>All along. In chapter 4 we said: put cells in two regions when we want the types to keep them apart. This is who needed them kept apart.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Twelfth Law</h2>
+  <p>Two jobs may be done at once<br>
+    when neither writes what the other reads or writes.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>Here is <code>bump!</code>, for a cell anywhere.</p>
+    <pre class="fx" data-keep>(define bump! (poly ((r region))
+                (subr (maxeff (read r) (write r)) ((ref int r)) int))
+  (lambda (c) (begin (set c (+ 1 (get c))) (get c))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">bump! : (poly ((r region)) (subr (maxeff (read r) (write r)) ((ref int r)) int)) ! pure</pre>
+    <p>It adds one, and says what is there now.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(par ((a (bump! stash))
+      (b (bump! till)))
+  (+ a b))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">522 : int ! (maxeff (read @vault) (read @till) (write @vault) (write @till) (read (globals bump! stash till)))</pre>
+    <p><code>501</code> and <code>21</code>. One at <code>@vault</code>, one at <code>@till</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then here is a procedure to bump any two cells at once.</p>
+    <pre class="fx">(define both!
+  (poly ((r region) (s region))
+    (subr (maxeff (read r) (write r) (read s) (write s))
+          ((ref int r) (ref int s))
+          int))
+  (lambda (c d)
+    (par ((a (bump! c))
+          (b (bump! d)))
+      (+ a b))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `par`'s branches interfere: one has (read r) and another (write s), so the answer could depend on which runs first</pre>
+    <p>Refused! But one cell is at <code>r</code> and the other at <code>s</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Who chooses <code>r</code> and <code>s</code>?</p>
+  </div>
+  <div class="a">
+    <p>The caller. The Eighth Law.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And may the caller choose the same region for both?</p>
+  </div>
+  <div class="a">
+    <p>Nothing stops them. Somebody may call <code>(both! stash stash)</code>. Then <code>r</code> and <code>s</code> are both <code>@vault</code>, the two branches are bumping one cell, and the answer depends on who goes first.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So two different <em>names</em> for regions are not two different regions.</p>
+  </div>
+  <div class="a">
+    <p>Not when somebody else gets to say what the names stand for. <code>@vault</code> and <code>@till</code> are different because they are the regions themselves. <code>r</code> and <code>s</code> are only blanks.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is there any way to have two regions that are certainly apart, without naming them for the whole program?</p>
+    <pre class="fx">(define* split (-&gt; () int)
+  (lambda ()
+    (letregion r
+      (letregion s
+        (let ((c (the (ref int r) (new 0)))
+              (d (the (ref int s) (new 0))))
+          (par ((a (bump! c))
+                (b (bump! d)))
+            (+ a b)))))))
+(split)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">split : (subr (read (globals bump!)) () int) ! pure
+2 : int ! (read (globals bump! split))</pre>
+    <p>Two <code>letregion</code>s. Each makes a region nobody has ever heard of, so they cannot be the same one, and the checker is content.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And <code>split</code> is pure, but for its look at <code>bump!</code>.</p>
+  </div>
+  <div class="a">
+    <p>Two cells, two workers writing at once, and from outside nobody could tell that anything was written at all.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Private regions, masked effects, parallel branches. Everything in one procedure.</p>
+  </div>
+  <div class="a">
+    <p>Chapter 5, chapter 6 and this one, shaking hands.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What about a guest? Run any procedure twice, at once.</p>
+    <pre class="fx">(define two-at-once (poly ((e effect)) (subr e ((subr e () int)) int))
+  (lambda (f)
+    (par ((a (f))
+          (b (f)))
+      (+ a b))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `par`'s branches interfere: one has e and another e, so the answer could depend on which runs first</pre>
+    <p>Refused: &quot;one has <code>e</code> and another <code>e</code>&quot;.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But <code>e</code> might be <code>pure</code>.</p>
+  </div>
+  <div class="a">
+    <p>And it might be <code>(write @vault)</code>. One body must do for every effect there is. If we want only well-behaved guests, we must ask for them: <code>(subr pure () int)</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Do the whole crew ever read the same thing at once?</p>
+    <pre class="fx">(define roster
+  (letfreeze r
+    (let ((xs (the (listof symbol r) (list 'ozzie 'kim 'vera))))
+      (begin (set-car! xs 'mole) xs))))
+(par ((a (car roster))
+      (b (car (cdr roster))))
+  (cons a (cons b nil)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">roster : (listof symbol const) ! pure
+(mole kim) : (pairof symbol (pairof symbol (listof symbol acyclic) acyclic) acyclic) ! (read (globals roster))</pre>
+    <p>All the time, and if the thing is frozen it does not even appear in the effect.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Build, freeze, and then trust.</p>
+  </div>
+  <div class="a">
+    <p>And then share. What nobody can write, everybody may read, at once, without asking.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can one worker <em>tell</em> another something?</p>
+  </div>
+  <div class="a">
+    <p>Not through an ordinary cell: one would write what the other reads. But there is a cell made for the purpose.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx" data-keep>(define signal (icell symbol @deal) (make-icell))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">signal : (icell symbol @deal) ! (alloc @deal)</pre>
+    <p>An <em>I-cell</em>. It starts empty. It may be filled exactly once. After that it never changes.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(par ((heard (icell-get signal))
+      (said (begin (icell-put! signal 'go) 'done)))
+  (cons heard (cons said nil)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(go done) : (pairof symbol (pairof symbol (listof symbol acyclic) acyclic) acyclic) ! (maxeff (await @deal) (init @deal) (read (globals signal)))</pre>
+    <p>One branch asks what is in the cell. The other fills it. The asker gets <code>go</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But what if the asker runs first, and the cell is still empty?</p>
+  </div>
+  <div class="a">
+    <p>Then the asker <em>waits</em>. <code>icell-get</code> does not look and leave; it stays until there is something to see.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So it does not matter who goes first.</p>
+  </div>
+  <div class="a">
+    <p>If the filler is first, the asker finds <code>go</code>. If the asker is first, it waits, and then finds <code>go</code>. Either way, <code>go</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Read the effects.</p>
+  </div>
+  <div class="a">
+    <p><code>(await @deal)</code> for the one who waits, and <code>(init @deal)</code> for the one who fills. They are not <code>read</code> and <code>write</code>, because they do not collide as <code>read</code> and <code>write</code> do. <code>par</code> lets them pass.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What if nobody ever fills it?</p>
+    <pre class="fx">(define nobody (icell symbol @deal) (make-icell))
+(icell-get nobody)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">nobody : (icell symbol @deal) ! (alloc @deal)
+ : symbol ! (maxeff (await @deal) (read (globals nobody)))
+! evaluation failed: an i-cell read before it was written, and no task is left to write it: a deadlock</pre>
+    <p>Then there is no answer, and FX-26 can tell: nobody is left who could fill it. A <em>deadlock</em>. The run fails, as <code>second</code> failed in chapter 2.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And if two fill it?</p>
+  </div>
+  <div class="a">
+    <p>The second one fails. Exactly once means exactly once.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>May a branch leave by a door?</p>
+    <pre class="fx">(define hasty (-&gt; () int)
+  (lambda ()
+    (cwcc (lambda (k)
+            (par ((a (k 1))
+                  (b 2))
+              (+ a b))))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: a `par` branch must end where it began, and this one has (goto @r.hasty.1)</pre>
+    <p>&quot;A <code>par</code> branch must end where it began.&quot; If one worker ran out through a door in the middle of a job done at once, what would become of the others?</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Two workers shouting?</p>
+    <pre class="fx">(par ((a (begin (display "left") 1))
+      (b (begin (display "right") 2)))
+  (+ a b))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `par`'s branches interfere: one has (io stdout) and another (io stdout), so the answer could depend on which runs first</pre>
+    <p>Refused. Printing is an effect too, <code>(io stdout)</code>, and two things printed at once come out in some order. Which?</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So every effect in the book has had a reason.</p>
+  </div>
+  <div class="a">
+    <p>Every one of them is there because somebody acts on it. <code>read</code> and <code>write</code> say what may not be done at once, or early, or twice. <code>alloc</code> says what is new. <code>spin</code> says who must be waited for. <code>goto</code> and <code>comefrom</code> say who may not come back, and who may come back unasked. And <code>pure</code> says: do as you like with this; nobody will ever know.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>That is the end of the book. Is it the end of FX-26?</p>
+  </div>
+  <div class="a">
+    <p>Not nearly. There are <em>processes</em>, which share nothing and send each other messages. There are <em>modules</em>, which are values, with types of their own, and files that are modules. There are <em>specifications</em>, which say what a procedure requires and ensures, and a checker that tests them and a prover that proves them. There are places where memory lives and dies, and code that writes code.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Where are they?</p>
+  </div>
+  <div class="a">
+    <p>In <code>docs/fx26.md</code>, in the Fixpt repository, which goes on for some time.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And what should we do first?</p>
+  </div>
+  <div class="a">
+    <p>Go back to chapter 3 and take the <code>spin</code> out of <code>halvings</code>. It can be done.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How?</p>
+  </div>
+  <div class="a">
+    <p>That would be telling.</p>
+  </div>
+</section>
+
+<nav class="pager"><a href="09-the-getaway.html">&larr; 9. The Getaway</a><a href="../index.html">Contents</a><a href="11-the-laws.html">The Laws &rarr;</a></nav>
+</main>
+</body>
+</html>

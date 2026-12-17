@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9. The Getaway — The Effectful Fixer</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main>
+<nav class="pager"><a href="08-on-ice.html">&larr; 8. On Ice</a><a href="../index.html">Contents</a><a href="10-all-at-once.html">10. All at Once &rarr;</a></nav>
+<h1>9. The Getaway</h1>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(+ 1 41)</code>?</p>
+  </div>
+  <div class="a">
+    <p><code>42</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>While <code>41</code> is being worked out, what is waiting for it?</p>
+  </div>
+  <div class="a">
+    <p><code>(+ 1 …)</code>, with a hole where the <code>41</code> will go. And after that, whoever wanted the sum.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Does that waiting thing have a name?</p>
+  </div>
+  <div class="a">
+    <p>It is called the <em>continuation</em>: everything that is going to be done with an answer, once there is one.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can we get hold of it?</p>
+    <pre class="fx">(+ 1 (cwcc (lambda (k) 41)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">42 : int ! pure</pre>
+    <p><code>cwcc</code> calls the procedure we give it, and hands it the continuation, as <code>k</code>. Here we took <code>k</code> and did nothing with it. <code>41</code> came back in the usual way.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What if we use it?</p>
+    <pre class="fx">(+ 1 (cwcc (lambda (k) (k 41))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">42 : int ! pure</pre>
+    <p><code>(k 41)</code> says: give <code>41</code> to whatever was waiting. What was waiting was <code>(+ 1 …)</code>. So, <code>42</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>That is the same answer.</p>
+  </div>
+  <div class="a">
+    <p>It got there by another road. Look.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(+ 1 (cwcc (lambda (k) (* 1000 (k 41)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">42 : int ! pure</pre>
+    <p><code>42</code>. Not <code>41001</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What happened to the <code>(* 1000 …)</code>?</p>
+  </div>
+  <div class="a">
+    <p>It was abandoned. <code>(k 41)</code> does not come back with an answer for <code>*</code> to use. It leaves, taking <code>41</code> straight to <code>(+ 1 …)</code>, and whatever was in progress in between is dropped on the floor.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A getaway.</p>
+  </div>
+  <div class="a">
+    <p>Through a door that was marked on the way in.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is the type of <code>k</code>?</p>
+  </div>
+  <div class="a">
+    <p>Here, a <code>(subr (goto @e) (int) void)</code>, for some region <code>@e</code> that FX-26 picks. Two new things in one type.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>void</code>?</p>
+  </div>
+  <div class="a">
+    <p>The type of an answer that never arrives. A call of <code>k</code> does not return, so there is nothing it returns.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But <code>(k 41)</code> stood where <code>*</code> wanted an <code>int</code>.</p>
+  </div>
+  <div class="a">
+    <p>Something that never arrives will do wherever anything is expected. Nobody will ever be disappointed by it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And <code>(goto @e)</code>?</p>
+  </div>
+  <div class="a">
+    <p>An effect. It says: this may not come back to whoever called it. It may leave by a door, and the door is at <code>@e</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Why must a door be at a region?</p>
+  </div>
+  <div class="a">
+    <p>So that the Seventh Law can work on it. Watch the effects.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx" data-keep>(define early (-&gt; (int) int)
+  (lambda (n)
+    (cwcc (lambda (k)
+            (if (&lt; n 0)
+                (k 0)
+                (* n 2))))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">early : (subr pure (int) int) ! pure</pre>
+    <p>Twice <code>n</code>; unless <code>n</code> is negative, in which case we leave at once with <code>0</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>It is pure!</p>
+  </div>
+  <div class="a">
+    <p>It is. The door was made inside <code>early</code>. The only one who ever held <code>k</code> was the <code>lambda</code> in there, and it used <code>k</code> only to leave. By the time <code>early</code> returns, the door is gone, and from outside nobody could tell there had been one.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(early 21)
+(early -3)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">42 : int ! (read (globals early))
+0 : int ! (read (globals early))</pre>
+    <p>Either way, to the caller, a procedure took an <code>int</code> and gave an <code>int</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What if <code>k</code> gets out?</p>
+    <pre class="fx">(define door (ref (oneof false (subr (goto @e) (int) void)) @hall)
+  (new #f))
+(define n int
+  (+ 1 (cwcc (lambda ((k (subr (goto @e) (int) void)))
+               (begin (set door k)
+                      41)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">door : (ref (oneof false (subr (goto @e) (int) void)) @hall) ! (alloc @hall)
+n : int ! (maxeff (write @hall) (comefrom @e) spin (read (globals door)))</pre>
+    <p>We made a cell in the hall that can hold a door, or <code>#f</code>. Then, while working out <code>n</code>, we left <code>k</code> in it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Read the effect of defining <code>n</code>.</p>
+  </div>
+  <div class="a">
+    <p><code>(write @hall)</code>: we wrote the cell. <code>(comefrom @e)</code>: that is new. And <code>spin</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(comefrom @e)</code>?</p>
+  </div>
+  <div class="a">
+    <p>The other end of a <code>goto</code>. It says: this spot has been marked, and the mark was kept. Somebody may <em>arrive</em> here later, from who knows where.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And why <code>spin</code>?</p>
+  </div>
+  <div class="a">
+    <p>Because <code>k</code> is still in the hall after <code>n</code> has its answer. Anyone may call it. Then <code>(+ 1 …)</code> happens again, and <code>n</code>&#x27;s definition finishes a second time. And they may call it again. It is a loop with no <code>letrec</code> and no global: only a door, left open.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Recursion without a procedure. That is the third disguise.</p>
+  </div>
+  <div class="a">
+    <p>A global that names itself, a cell that holds its own reader, and now a door kept open. The Fourth Law saw through all three.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Eleventh Law</h2>
+  <p>To leave by a door is <code>goto</code>. To mark a door that someone may use later is <code>comefrom</code>.<br>
+    Both are at a region; shut the region, and nobody outside need know.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>A <code>k</code> that is only called, right where it was made, is tame. But a real getaway starts from deep inside the job.</p>
+  </div>
+  <div class="a">
+    <p>Then we want a door with a proper frame around it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(define audit (-&gt; ((listof int)) int)
+  (lambda (cuts)
+    (letregion r
+      (let ((exit (the (escape-tag int symbol r) (make-escape-tag))))
+        (prompt exit
+          (letrec ((go (subr (goto r) ((listof int)) int)
+                     (lambda (xs)
+                       (cond ((null? xs) 0)
+                             ((&lt; (car xs) 0) (escape exit 'short-changed))
+                             (else (+ (car xs) (go (cdr xs))))))))
+            (go cuts))
+          (lambda ((why symbol)) -1))))))
+(audit (list 200 200 100))
+(audit (list 200 -50 100))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">audit : (subr pure ((listof int acyclic)) int) ! pure
+500 : int ! (read (globals audit))
+-1 : int ! (read (globals audit))</pre>
+    <p>Slowly, from the outside in.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p><code>letregion r</code>.</p>
+  </div>
+  <div class="a">
+    <p>A private region, for the door.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p><code>(make-escape-tag)</code>, as an <code>(escape-tag int symbol r)</code>.</p>
+  </div>
+  <div class="a">
+    <p>A <em>tag</em>: the name of an exit. Its type says three things. Whatever is guarded by this exit gives an <code>int</code>. Whoever leaves by it carries a <code>symbol</code>. And it is at <code>r</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p><code>(prompt exit body handler)</code>.</p>
+  </div>
+  <div class="a">
+    <p>The frame. It does <code>body</code>. If <code>body</code> finishes, that is the answer. If anything inside leaves by <code>exit</code>, the <code>handler</code> is given what was carried, and <em>its</em> answer is the answer.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p><code>(escape exit &#x27;short-changed)</code>.</p>
+  </div>
+  <div class="a">
+    <p>Leave by <code>exit</code>, carrying a symbol. It is a <code>void</code>, and its effect is <code>(goto r)</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And <code>go</code> says <code>(goto r)</code> in its type.</p>
+  </div>
+  <div class="a">
+    <p>It must. A call of <code>go</code> may not come back: it may leave.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Yet <code>go</code> still needs no <code>spin</code>.</p>
+  </div>
+  <div class="a">
+    <p><code>(cdr xs)</code>. Leaving early never made anything run longer.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So the audit adds up the cuts, and if it meets a negative one, deep in the recursion, it drops everything and answers <code>-1</code>.</p>
+  </div>
+  <div class="a">
+    <p>All the <code>(+ (car xs) …)</code> that were waiting are abandoned, however many there were.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And <code>audit</code> is pure.</p>
+  </div>
+  <div class="a">
+    <p>The <code>prompt</code> catches every <code>goto</code> to its tag. The tag is at <code>r</code>, and <code>r</code> ends with the <code>letregion</code>. Nothing escapes but an <code>int</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What if somebody uses an exit when there is no frame around them?</p>
+    <pre class="fx">(define exit (escape-tag int symbol @street) (make-escape-tag))
+(escape exit 'run)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">exit : (escape-tag int symbol @street) ! (alloc @street)
+ : void ! (maxeff (goto @street) (read (globals exit)))
+! evaluation failed: abort: no prompt for this tag</pre>
+    <p>Then there is nowhere to go, and the run fails. But look: the effect said <code>(goto @street)</code> before it ever ran. Nothing had masked it, and it was there to be read.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can a helper leave by an exit it is handed?</p>
+    <pre class="fx" data-keep>(define vet
+  (poly ((r region))
+    (subr (goto r) ((escape-tag symbol symbol r) symbol) symbol))
+  (lambda (exit who)
+    (if (eq? who 'mole)
+        (escape exit 'call-it-off)
+        who)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">vet : (poly ((r region)) (subr (goto r) ((escape-tag symbol symbol r) symbol) symbol)) ! pure</pre>
+    <p><code>vet</code> looks at a name. If it is the mole, it leaves by the exit it was given. Otherwise it hands the name back.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Its type says <code>(goto r)</code>, for whatever region the exit is at.</p>
+  </div>
+  <div class="a">
+    <p>The Eighth Law. <code>vet</code> does not care where the door is, so the caller chooses.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx" data-keep>(define* briefing (-&gt; ((listof symbol)) symbol)
+  (lambda (crew)
+    (letregion r
+      (let ((exit (the (escape-tag symbol symbol r) (make-escape-tag))))
+        (prompt exit
+          (letrec ((go (subr (goto r) ((listof symbol)) symbol)
+                     (lambda (xs)
+                       (if (null? xs)
+                           'all-clear
+                           (begin (vet exit (car xs))
+                                  (go (cdr xs)))))))
+            (go crew))
+          (lambda ((why symbol)) why))))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">briefing : (subr (read (globals vet)) ((listof symbol acyclic)) symbol) ! pure</pre>
+    <p><code>briefing</code> makes the door and the frame, and passes the door down. Its own type has no <code>goto</code> in it, only the look at <code>vet</code> that the star found.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(briefing (list 'ozzie 'kim 'vera))
+(briefing (list 'ozzie 'mole 'vera))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">all-clear : symbol ! (read (globals briefing vet))
+call-it-off : symbol ! (read (globals briefing vet))</pre>
+    <p>All clear; and then not.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>One thing has been bothering us since chapter 2. When <code>second</code> failed on a short list, that was a kind of leaving. Was it an effect?</p>
+    <pre class="fx">(+ 1 (error "the alarm went off"))</pre>
+  </div>
+  <div class="a">
+    <pre class="out"> : int ! pure
+! evaluation failed: the alarm went off</pre>
+    <p>No. <code>error</code> stops the whole run, and its effect is <code>pure</code>. FX-26 tracks what a program may do to what is still standing. After an <code>error</code>, nothing is.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And if we want a failure somebody can catch?</p>
+  </div>
+  <div class="a">
+    <p>Then it is not a failure. It is an exit with a frame around it, and now we know how to build one.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>The crew can add, search, change, freeze and flee. What is left?</p>
+  </div>
+  <div class="a">
+    <p>So far they have done everything one at a time. Tomorrow night, they all go in at once.</p>
+  </div>
+</section>
+
+<nav class="pager"><a href="08-on-ice.html">&larr; 8. On Ice</a><a href="../index.html">Contents</a><a href="10-all-at-once.html">10. All at Once &rarr;</a></nav>
+</main>
+</body>
+</html>

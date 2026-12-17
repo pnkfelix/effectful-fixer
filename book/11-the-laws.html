@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Laws — The Effectful Fixer</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main>
+<nav class="pager"><a href="10-all-at-once.html">&larr; 10. All at Once</a><a href="../index.html">Contents</a><span></span></nav>
+<h1>The Laws</h1>
+
+<aside class="law">
+  <h2>The First Law</h2>
+  <p>Every expression has a value, a type and an effect:<br>
+    what you get, what kind of thing it is, and what it took.</p>
+</aside>
+
+<aside class="law">
+  <h2>The Second Law</h2>
+  <p>Making a procedure is pure.<br>
+    What it will do waits in its type, and is paid for where it is called.</p>
+</aside>
+
+<aside class="law">
+  <h2>The Third Law</h2>
+  <p>A list is <code>nil</code>, or it is a pair: a first thing, and the rest of the list.<br>
+    <code>car</code> gives the first thing. <code>cdr</code> gives the rest.</p>
+</aside>
+
+<aside class="law">
+  <h2>The Fourth Law</h2>
+  <p>A procedure that may not end says <code>spin</code>.<br>
+    To leave <code>spin</code> out, show what gets smaller.</p>
+</aside>
+
+<aside class="law">
+  <h2>The Fifth Law</h2>
+  <p>A procedure that finds itself by looking up a global may find anything.<br>
+    A procedure that must find itself binds itself, with <code>letrec</code>.</p>
+</aside>
+
+<aside class="law">
+  <h2>The Sixth Law</h2>
+  <p>A cell lives at a region.<br>
+    To make one is <code>alloc</code>, to look inside is <code>read</code>, to change it is <code>write</code>;<br>
+    and every effect names the region, never the cell.</p>
+</aside>
+
+<aside class="law">
+  <h2>The Seventh Law</h2>
+  <p>What is done at a region that nothing outside can name<br>
+    is nobody&#x27;s business outside.</p>
+</aside>
+
+<aside class="law">
+  <h2>The Eighth Law</h2>
+  <p>When the body does not care, let the caller choose:<br>
+    a type, a region, or an effect.</p>
+</aside>
+
+<aside class="law">
+  <h2>The Ninth Law</h2>
+  <p>Say every shape a thing may have.<br>
+    Then every shape must be answered, and no other can arrive.</p>
+</aside>
+
+<aside class="law">
+  <h2>The Tenth Law</h2>
+  <p>What is frozen is never written again, so reading it takes nothing.<br>
+    What was never written has no cycles, so walking it ends.</p>
+</aside>
+
+<aside class="law">
+  <h2>The Eleventh Law</h2>
+  <p>To leave by a door is <code>goto</code>. To mark a door that someone may use later is <code>comefrom</code>.<br>
+    Both are at a region; shut the region, and nobody outside need know.</p>
+</aside>
+
+<aside class="law">
+  <h2>The Twelfth Law</h2>
+  <p>Two jobs may be done at once<br>
+    when neither writes what the other reads or writes.</p>
+</aside>
+
+<nav class="pager"><a href="10-all-at-once.html">&larr; 10. All at Once</a><a href="../index.html">Contents</a><span></span></nav>
+</main>
+</body>
+</html>

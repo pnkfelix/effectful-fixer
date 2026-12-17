@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. The Take — The Effectful Fixer</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main>
+<nav class="pager"><a href="06-one-plan-many-jobs.html">&larr; 6. One Plan, Many Jobs</a><a href="../index.html">Contents</a><a href="08-on-ice.html">8. On Ice &rarr;</a></nav>
+<h1>7. The Take</h1>
+
+<section class="frame">
+  <div class="q">
+    <p>The fixer has a name and a cut. How do we keep the two together?</p>
+    <pre class="fx">(product (name 'vera) (cut 200))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#&lt;product of 2&gt; : (productof (#:name symbol) (#:cut int)) ! pure</pre>
+    <p>In a <em>product</em>: several things side by side, each under a label.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Its value is not much to look at.</p>
+  </div>
+  <div class="a">
+    <p>Its type is. <code>(productof (#:name symbol) (#:cut int))</code>: under <code>name</code> a <code>symbol</code>, under <code>cut</code> an <code>int</code>. (FX-26 prints a label with <code>#:</code> in front, so that it is not mistaken for anything else.)</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How do we get the cut back out?</p>
+    <pre class="fx">(extract (product (name 'vera) (cut 200)) cut)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">200 : int ! pure</pre>
+    <p>With <code>extract</code>, and the label.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And her alias?</p>
+    <pre class="fx">(extract (product (name 'vera) (cut 200)) alias)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: a (productof (#:name symbol) (#:cut int)) has no `alias`</pre>
+    <p>She has none, and FX-26 knew that before running anything.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>That type will be tiresome to write out every time.</p>
+    <pre class="fx" data-keep>(define-type member (productof (name symbol) (cut int)))
+(define crew (listof member)
+  (list (product (name 'vera) (cut 200))
+        (product (name 'ozzie) (cut 200))
+        (product (name 'kim) (cut 100))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">crew : (listof member acyclic) ! pure</pre>
+    <p><code>define-type</code> gives a type a name. From now on <code>member</code> means that product, and FX-26 will print <code>member</code> wherever it sees one.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What does making a product take?</p>
+  </div>
+  <div class="a">
+    <p>Nothing. And a product never changes: there is no <code>set</code> for it. Like an <code>acyclic</code> list, it is built once and that is that.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What does the whole crew cost?</p>
+    <pre class="fx">(define payroll (-&gt; ((listof member)) int)
+  (letrec ((go (-&gt; ((listof member)) int)
+             (lambda (xs)
+               (if (null? xs)
+                   0
+                   (+ (extract (car xs) cut) (go (cdr xs)))))))
+    go))
+(payroll crew)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">payroll : (subr pure ((listof member acyclic)) int) ! pure
+500 : int ! (read (globals crew payroll))</pre>
+    <p><code>500</code>. The same shape as ever: <code>null?</code>, something with the <code>car</code>, again on the <code>cdr</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Now the take itself. Some of it is cash, an amount. Some of it is gems, each of a kind. Is a piece of loot an <code>int</code> or a <code>symbol</code>?</p>
+  </div>
+  <div class="a">
+    <p>It is one <em>or</em> the other, and we must be able to tell which.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(sum #:cash 500)
+(sum #:gem 'ruby)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#&lt;sum cash&gt; : (sumof (#:cash int)) ! pure
+#&lt;sum gem&gt; : (sumof (#:gem symbol)) ! pure</pre>
+    <p>A <em>sum</em>: one thing, wearing a tag that says which kind of thing it is.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A product is this <em>and</em> that. A sum is this <em>or</em> that.</p>
+  </div>
+  <div class="a">
+    <p>Just so.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Name the type of loot.</p>
+    <pre class="fx" data-keep>(define-type loot
+  (sumof (#:cash int)
+         (#:gem symbol)
+         (#:art (productof (title string) (price int)))))</pre>
+  </div>
+  <div class="a">
+    <p>A piece of loot is cash, with an <code>int</code>; or a gem, with a <code>symbol</code>; or a work of art, with a title and a price.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p><code>(sum #:cash 500)</code> was a <code>(sumof (#:cash int))</code>. Is that a <code>loot</code>?</p>
+    <pre class="fx">(the loot (sum #:cash 500))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#&lt;sum cash&gt; : loot ! pure</pre>
+    <p>Yes. Something that is certainly cash will do wherever cash-or-gem-or-art is expected. Knowing more never hurts.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is a piece of loot worth?</p>
+    <pre class="fx" data-keep>(define worth (-&gt; (loot) int)
+  (lambda (l)
+    (tagcase l
+      (#:cash n n)
+      (#:gem kind (if (eq? kind 'diamond) 5000 1000))
+      (#:art a (extract a price)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">worth : (subr pure (loot) int) ! pure</pre>
+    <p><code>tagcase</code> looks at the tag and takes the arm that matches. Each arm gives a name to what was under the tag: <code>n</code> is an <code>int</code>, <code>kind</code> is a <code>symbol</code>, <code>a</code> is the product.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(worth (sum #:cash 500))
+(worth (sum #:gem 'ruby))
+(worth (sum #:art (product (title "Nighthawks") (price 90000))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">500 : int ! (read (globals worth))
+1000 : int ! (read (globals worth))
+90000 : int ! (read (globals worth))</pre>
+    <p>Five hundred, a thousand, and a great deal.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What if we forget the art?</p>
+    <pre class="fx">(define worth (-&gt; (loot) int)
+  (lambda (l)
+    (tagcase l
+      (#:cash n n)
+      (#:gem kind 1000))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: this `tagcase` has no arm for art</pre>
+    <p>&quot;This <code>tagcase</code> has no arm for art.&quot; We are not allowed to forget.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And if, next month, loot may also be bonds?</p>
+  </div>
+  <div class="a">
+    <p>Then we add <code>(#:bond …)</code> to <code>loot</code>, and FX-26 will walk us to every <code>tagcase</code> in the program that has not heard.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What if we only care about one tag?</p>
+    <pre class="fx">(define cash? (-&gt; (loot) bool)
+  (lambda (l)
+    (tagcase l
+      (#:cash n #t)
+      (else other #f))))
+(cash? (sum #:gem 'ruby))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">cash? : (subr pure (loot) bool) ! pure
+#f : bool ! (read (globals cash?))</pre>
+    <p>An <code>else</code> arm takes all the rest. It is a way of forgetting on purpose.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(worth (sum #:bond 5))</code>?</p>
+    <pre class="fx">(worth (sum #:bond 5))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a (sumof (#:bond int)), where a loot is expected</pre>
+    <p>Nothing. A bond is not loot, yet.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Ninth Law</h2>
+  <p>Say every shape a thing may have.<br>
+    Then every shape must be answered, and no other can arrive.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>The gems come packed. A crate is a gem, or it is empty, or it is a box of two crates.</p>
+    <pre class="fx" data-keep>(define-datatype crate
+  (gem symbol)
+  (empty)
+  (box crate crate))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">gem : (subr pure (symbol) crate) ! pure
+empty : (subr pure () crate) ! pure
+box : (subr pure (crate crate) crate) ! pure</pre>
+    <p><code>define-datatype</code> is a sum of products, written short. It also makes a procedure for each tag, to build one: <code>gem</code>, <code>empty</code> and <code>box</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A crate has crates in it. The type mentions itself.</p>
+  </div>
+  <div class="a">
+    <p>It does. A type may be recursive, just as a procedure may.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx" data-keep>(define shipment crate
+  (box (gem 'ruby)
+       (box (empty)
+            (box (gem 'opal) (gem 'ruby)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">shipment : crate ! (read (globals box empty gem))</pre>
+    <p>Crates in crates in crates.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How many gems?</p>
+    <pre class="fx">(define gems (-&gt; (crate) int)
+  (letrec ((go (-&gt; (crate) int)
+             (lambda (c)
+               (tagcase c
+                 (gem (kind) 1)
+                 (empty () 0)
+                 (box (left right) (+ (go left) (go right)))))))
+    go))
+(gems shipment)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">gems : (subr pure (crate) int) ! pure
+3 : int ! (read (globals gems shipment))</pre>
+    <p>Three. For a datatype, an arm names each thing under the tag, in order, inside parentheses.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p><code>go</code> calls itself twice. No <code>spin</code>?</p>
+  </div>
+  <div class="a">
+    <p>No <code>spin</code>. <code>left</code> and <code>right</code> are parts of <code>c</code>, taken out by <code>tagcase</code>. A sum cannot be changed after it is made, so it cannot contain itself, so its parts run out.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>The Fourth Law said: show what gets smaller.</p>
+  </div>
+  <div class="a">
+    <p>And taking something apart by its tags shows it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>The procedure follows the type.</p>
+  </div>
+  <div class="a">
+    <p>Look how closely. Three tags, three arms. Where the type says <code>crate</code> inside <code>crate</code>, the procedure calls itself. A recursive procedure is very often the shadow of a recursive type.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Must a thing always wear a tag to be one of several kinds?</p>
+    <pre class="fx" data-keep>(define price (-&gt; ((oneof int symbol)) int)
+  (lambda (x)
+    (if (int? x) x 1000)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">price : (subr pure ((oneof int symbol)) int) ! pure</pre>
+    <p>Not when the kinds can be told apart by looking. An <code>int</code> never looks like a <code>symbol</code>. <code>(oneof int symbol)</code> is one or the other, with no tag.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(price 500)
+(price 'ruby)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">500 : int ! (read (globals price))
+1000 : int ! (read (globals price))</pre>
+    <p>An <code>int</code> is worth itself. A <code>symbol</code> is a gem.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Inside <code>price</code>, <code>x</code> is an <code>(oneof int symbol)</code>. But the <code>if</code> gives back <code>x</code> as if it were an <code>int</code>.</p>
+  </div>
+  <div class="a">
+    <p>In that branch it <em>is</em> an <code>int</code>. We asked <code>(int? x)</code> and the answer was yes. FX-26 was listening.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And without asking?</p>
+    <pre class="fx">(define price (-&gt; ((oneof int symbol)) int)
+  (lambda (x) (+ x 0)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a (oneof int symbol), where a int is expected</pre>
+    <p>Then it is still one or the other, and <code>+</code> wants an <code>int</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>In chapter 1 we could not write an <code>if</code> with a symbol one way and a number the other.</p>
+    <pre class="fx">(the (oneof int symbol) (if (&lt; 2 3) 'early 9))
+(the (listof (oneof int symbol)) (list 500 'ruby 20))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">early : (oneof int symbol) ! pure
+(500 ruby 20) : (listof (oneof int symbol) acyclic) ! pure</pre>
+    <p>Now we can, by saying that either is expected.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is Kim&#x27;s cut? What is the mole&#x27;s?</p>
+    <pre class="fx" data-keep>(define cut-of (-&gt; (symbol (listof member)) (oneof false int))
+  (letrec ((go (-&gt; (symbol (listof member)) (oneof false int))
+             (lambda (who xs)
+               (cond ((null? xs) #f)
+                     ((eq? who (extract (car xs) name)) (extract (car xs) cut))
+                     (else (go who (cdr xs)))))))
+    go))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">cut-of : (subr pure (symbol (listof member acyclic)) (oneof false int)) ! pure</pre>
+    <p><code>false</code> is the type of <code>#f</code> and of nothing else. So <code>(oneof false int)</code> is &quot;an <code>int</code>, or no answer&quot;.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(cut-of 'kim crew)
+(cut-of 'mole crew)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">100 : (oneof false int) ! (read (globals crew cut-of))
+#f : (oneof false int) ! (read (globals crew cut-of))</pre>
+    <p><code>100</code>, and no answer.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>In chapter 2, <code>second</code> of a short list checked and then failed. This is different.</p>
+  </div>
+  <div class="a">
+    <p>Very. Here the type itself says there may be no answer, and nobody may use the answer as a number until they have asked.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(+ 50 (cut-of 'kim crew))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 2 is a (oneof false int), where a int is expected</pre>
+    <p>Refused.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(let ((c (cut-of 'kim crew)))
+  (if (int? c) (+ 50 c) 0))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">150 : int ! (read (globals crew cut-of))</pre>
+    <p>Asked, and answered.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>One last shape. A plan is a step, or it is a list of plans.</p>
+    <pre class="fx" data-keep>(define-type plan (oneof symbol (listof plan)))
+(define job plan
+  (list 'case-the-bank
+        (list 'cut-power 'crack-safe)
+        (list (list 'grab))
+        'drive))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">job : plan ! pure</pre>
+    <p>No tags and no <code>define-datatype</code>: a symbol, or a list, and a list of what? Of plans.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How many steps?</p>
+    <pre class="fx">(define steps (-&gt; (plan) int)
+  (letrec ((go (-&gt; (plan) int)
+             (lambda (p)
+               (if (symbol? p)
+                   1
+                   (if (null? p)
+                       0
+                       (+ (go (car p)) (go (cdr p))))))))
+    go))
+(steps job)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">steps : (subr pure (plan) int) ! pure
+5 : int ! (read (globals job steps))</pre>
+    <p>Five.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p><code>(go (cdr p))</code>? But <code>go</code> takes a plan, and <code>(cdr p)</code> is a list of plans.</p>
+  </div>
+  <div class="a">
+    <p>A list of plans <em>is</em> a plan. Read the type again.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And no <code>spin</code>.</p>
+  </div>
+  <div class="a">
+    <p>The lists in a plan are <code>acyclic</code>. <code>car</code> and <code>cdr</code> are parts. It ends.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Everything in this chapter was built once and never changed. Everything in chapter 4 changed. Is there anything in between?</p>
+  </div>
+  <div class="a">
+    <p>There is ice. Things that change for a while, and then never again.</p>
+  </div>
+</section>
+
+<nav class="pager"><a href="06-one-plan-many-jobs.html">&larr; 6. One Plan, Many Jobs</a><a href="../index.html">Contents</a><a href="08-on-ice.html">8. On Ice &rarr;</a></nav>
+</main>
+</body>
+</html>

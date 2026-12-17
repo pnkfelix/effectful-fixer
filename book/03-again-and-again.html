@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Again, and Again, and Will It Ever End? — The Effectful Fixer</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main>
+<nav class="pager"><a href="02-the-crew-is-a-list.html">&larr; 2. The Crew Is a List</a><a href="../index.html">Contents</a><a href="04-a-cell-in-the-vault.html">4. A Cell in the Vault &rarr;</a></nav>
+<h1>3. Again, and Again, and Will It Ever End?</h1>
+
+<section class="frame">
+  <div class="q">
+    <p>Here is the crew once more.</p>
+    <pre class="fx" data-keep>(define crew (listof symbol)
+  (list 'driver 'fixer 'lookout))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">crew : (listof symbol acyclic) ! pure</pre>
+    <p>Still three of them.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How would we count a list ourselves?</p>
+  </div>
+  <div class="a">
+    <p>An empty list has <code>0</code> members. Any other list has one more than its rest.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Write that down.</p>
+    <pre class="fx">(define* count (-&gt; ((listof symbol)) int)
+  (lambda (xs)
+    (if (null? xs)
+        0
+        (+ 1 (count (cdr xs))))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: calling `count` reads `count`, so `count` may reach itself through a global: its type must say `spin` (or, to call itself directly, it binds itself with a local `letrec`)</pre>
+    <p>It is refused, and the message is a strange one.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Before we read it: what <em>would</em> <code>(count crew)</code> do?</p>
+  </div>
+  <div class="a">
+    <p>It asks <code>(null? crew)</code>. No. So it is <code>(+ 1 (count (cdr crew)))</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And <code>(count (cdr crew))</code>, where the list is <code>(fixer lookout)</code>?</p>
+  </div>
+  <div class="a">
+    <p>Not empty. So it is <code>(+ 1 (count (cdr (cdr crew))))</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And <code>(count (cdr (cdr crew)))</code>, where the list is <code>(lookout)</code>?</p>
+  </div>
+  <div class="a">
+    <p>Not empty. One more than the count of <code>()</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And the count of <code>()</code>?</p>
+  </div>
+  <div class="a">
+    <p><code>0</code>. At last, a question with an answer in it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So <code>(count crew)</code> is <code>(+ 1 (+ 1 (+ 1 0)))</code>.</p>
+  </div>
+  <div class="a">
+    <p><code>3</code>. A procedure that calls itself is called <em>recursive</em>, and this one always gets to the bottom.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then what is FX-26 worried about?</p>
+  </div>
+  <div class="a">
+    <p>Read the message. &quot;<code>count</code> may reach itself through a global.&quot;</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is the global?</p>
+  </div>
+  <div class="a">
+    <p>The name <code>count</code>. Inside the body, <code>count</code> means &quot;whatever <code>count</code> is when we get there&quot;. It is a look, like any other.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can a global be something else later?</p>
+    <pre class="fx">(define f (-&gt; (int) int) (lambda (n) (+ n 1)))
+(define* g (-&gt; (int) int) (lambda (n) (f n)))
+(g 1)
+(define f (-&gt; (int) int) (lambda (n) (* n 100)))
+(g 1)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">f : (subr pure (int) int) ! pure
+g : (subr (read (globals f)) (int) int) ! pure
+2 : int ! (read (globals f g))
+; `f` redefined: every use sees the new one
+f : (subr pure (int) int) ! pure
+100 : int ! (read (globals f g))</pre>
+    <p>It can. <code>g</code> was never touched, and its answer changed, because <code>g</code> looks for <code>f</code> each time it is called.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So a procedure that finds itself by looking cannot be sure what it will find.</p>
+  </div>
+  <div class="a">
+    <p>It may find itself. It may find itself for ever. And the message says what must be done about that: its type must say <code>spin</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then let us say <code>spin</code>.</p>
+    <pre class="fx" data-keep>(define* count (subr spin ((listof symbol)) int)
+  (lambda (xs)
+    (if (null? xs)
+        0
+        (+ 1 (count (cdr xs))))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">count : (subr (maxeff spin (read (globals count))) ((listof symbol acyclic)) int) ! pure</pre>
+    <p>Now it is accepted.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(maxeff spin (read (globals count)))</code>?</p>
+  </div>
+  <div class="a">
+    <p>Two effects at once. <code>maxeff</code> joins effects: this procedure may <code>spin</code>, <em>and</em> it reads the global <code>count</code>. The star found the second for us.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And what is <code>spin</code>?</p>
+  </div>
+  <div class="a">
+    <p>The effect of a job that may never be finished.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(count crew)</code>?</p>
+    <pre class="fx">(count crew)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">3 : int ! (maxeff spin (read (globals count crew)))</pre>
+    <p><code>3</code>. It did finish. But its effect says it might not have.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is there a procedure that truly never finishes?</p>
+    <pre class="fx">(define* forever (subr spin () int)
+  (lambda () (forever)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">forever : (subr (maxeff spin (read (globals forever))) () int) ! pure</pre>
+    <p>There is. Its type promises an <code>int</code>, and it will never deliver one. Do not call it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p><code>count</code> and <code>forever</code> have the same effect. That hardly seems fair to <code>count</code>.</p>
+  </div>
+  <div class="a">
+    <p>It is not fair. And it is catching.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Catching?</p>
+    <pre class="fx">(define* head-count (-&gt; () int)
+  (lambda () (count crew)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `head-count` is declared a (subr (read @globals) () int): a (subr (read @globals) () int) is expected here, and this is a (subr (maxeff spin (read (globals count crew))) () int)
+  beyond what is expected, it has spin</pre>
+    <p>Whoever calls a procedure that may spin may spin. <code>head-count</code> promised to be pure but for its looks, and it cannot keep the promise.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Why should we mind <code>spin</code> in a type?</p>
+  </div>
+  <div class="a">
+    <p>Because of everything a type without it lets someone do. A call that is sure to end may be made early, or made later, or not made at all if nobody wants its answer. A call that may spin can only be made exactly when and where it is written, by somebody prepared to wait.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How can <code>count</code> call itself <em>without</em> looking for itself?</p>
+    <pre class="fx" data-keep>(define count (-&gt; ((listof symbol)) int)
+  (letrec ((go (-&gt; ((listof symbol)) int)
+             (lambda (xs)
+               (if (null? xs)
+                   0
+                   (+ 1 (go (cdr xs)))))))
+    go))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">; `count` redefined: every use sees the new one
+count : (subr pure ((listof symbol acyclic)) int) ! pure</pre>
+    <p>With <code>letrec</code>. It makes a procedure, here named <code>go</code>, that knows itself directly. Nobody can redefine <code>go</code>; nobody outside can even see it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And then <code>count</code> is simply <code>go</code>.</p>
+  </div>
+  <div class="a">
+    <p>Yes: the value of the <code>letrec</code> is its last part.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Look at the type. No star, no <code>spin</code>.</p>
+  </div>
+  <div class="a">
+    <p><code>(subr pure ((listof symbol acyclic)) int)</code>. And FX-26 says, in passing, that <code>count</code> has been redefined: every use sees the new one.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Now does <code>head-count</code> keep its promise?</p>
+    <pre class="fx">(define* head-count (-&gt; () int)
+  (lambda () (count crew)))
+(head-count)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">head-count : (subr (read (globals count crew)) () int) ! pure
+3 : int ! (read (globals count crew head-count))</pre>
+    <p>It does.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But wait. FX-26 <em>believed</em> us that <code>go</code> ends. Why?</p>
+  </div>
+  <div class="a">
+    <p>It did not believe us. It checked.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What did it check?</p>
+  </div>
+  <div class="a">
+    <p>Every time <code>go</code> calls itself, it passes <code>(cdr xs)</code>. That is a part of <code>xs</code>, so it is smaller than <code>xs</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Smaller and smaller. But could a list go on for ever?</p>
+  </div>
+  <div class="a">
+    <p>Not an <code>acyclic</code> one. It was built once, out of things that were there before it, and never changed since. A thing like that cannot contain itself, so taking parts of it must come to an end.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So that is what <code>acyclic</code> buys.</p>
+  </div>
+  <div class="a">
+    <p>That is the first thing it buys.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Fourth Law</h2>
+  <p>A procedure that may not end says <code>spin</code>.<br>
+    To leave <code>spin</code> out, show what gets smaller.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>A stakeout. We wait <code>n</code> nights and then we go.</p>
+    <pre class="fx">(define stakeout (-&gt; (int) symbol)
+  (letrec ((wait (-&gt; (int) symbol)
+             (lambda (n)
+               (if (= n 0)
+                   'go
+                   (wait (- n 1))))))
+    wait))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `wait` is declared a (subr pure (int) symbol): a (subr pure (int) symbol) is expected here, and this is a (subr spin (int) symbol)
+  beyond what is expected, it has spin; it may not end: nothing smaller, or related, is passed by the call of `wait` in `wait` (it counts down, but nothing fixed bounds the count below)</pre>
+    <p>Refused. &quot;It counts down, but nothing fixed bounds the count below.&quot;</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But <code>(- n 1)</code> is smaller than <code>n</code>.</p>
+  </div>
+  <div class="a">
+    <p>Numbers are not like lists. A list runs out. An <code>int</code> can always be one less.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(stakeout -1)</code>, if we were allowed to ask?</p>
+  </div>
+  <div class="a">
+    <p>A wait of <code>-2</code> nights, then <code>-3</code>, then <code>-4</code>. The test <code>(= n 0)</code> was passed long ago and will never be met.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How do we show the bottom?</p>
+    <pre class="fx">(define stakeout (-&gt; (int) symbol)
+  (letrec ((wait (-&gt; (int) symbol)
+             (lambda (n)
+               (if (&lt;= n 0)
+                   'go
+                   (wait (- n 1))))))
+    wait))
+(stakeout 3)
+(stakeout -1)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">stakeout : (subr pure (int) symbol) ! pure
+go : symbol ! (read (globals stakeout))
+go : symbol ! (read (globals stakeout))</pre>
+    <p>With a test that cannot be stepped over. <code>wait</code> calls itself only when <code>n</code> is more than <code>0</code>, and <code>n</code> goes down by one. That ends.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What if we wait and the night does not pass?</p>
+    <pre class="fx">(define stakeout (-&gt; (int) symbol)
+  (letrec ((wait (-&gt; (int) symbol)
+             (lambda (n)
+               (if (&lt;= n 0)
+                   'go
+                   (wait n)))))
+    wait))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `wait` is declared a (subr pure (int) symbol): a (subr pure (int) symbol) is expected here, and this is a (subr spin (int) symbol)
+  beyond what is expected, it has spin; it may not end: no argument keeps shrinking around every loop of calls</pre>
+    <p>&quot;No argument keeps shrinking around every loop of calls.&quot; Quite so.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>May a count go <em>up</em>?</p>
+    <pre class="fx">(define climb (-&gt; (int) int)
+  (letrec ((up (-&gt; (int) int)
+             (lambda (n)
+               (if (&gt;= n 10)
+                   n
+                   (up (+ n 1))))))
+    up))
+(climb 3)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">climb : (subr pure (int) int) ! pure
+10 : int ! (read (globals climb))</pre>
+    <p>If something fixed stops it above. Ten floors, and no more.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is the fixer on the crew?</p>
+    <pre class="fx" data-keep>(define member? (-&gt; (symbol (listof symbol)) bool)
+  (letrec ((look (-&gt; (symbol (listof symbol)) bool)
+             (lambda (who xs)
+               (cond ((null? xs) #f)
+                     ((eq? who (car xs)) #t)
+                     (else (look who (cdr xs)))))))
+    look))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">member? : (subr pure (symbol (listof symbol acyclic)) bool) ! pure</pre>
+    <p><code>cond</code> asks its questions in order and gives the answer beside the first true one. The last question is always <code>else</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What gets smaller?</p>
+  </div>
+  <div class="a">
+    <p><code>xs</code>. <code>who</code> is passed along unchanged, and that is fine. One shrinking thing is enough.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(member? &#x27;fixer crew)</code>? And <code>(member? &#x27;mole crew)</code>?</p>
+    <pre class="fx">(member? 'fixer crew)
+(member? 'mole crew)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#t : bool ! (read (globals crew member?))
+#f : bool ! (read (globals crew member?))</pre>
+    <p>Yes, and thankfully no.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is the whole take?</p>
+    <pre class="fx">(define total (-&gt; ((listof int)) int)
+  (letrec ((add (-&gt; ((listof int)) int)
+             (lambda (xs)
+               (if (null? xs)
+                   0
+                   (+ (car xs) (add (cdr xs)))))))
+    add))
+(total (list 200 200 100))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">total : (subr pure ((listof int acyclic)) int) ! pure
+500 : int ! (read (globals total))</pre>
+    <p><code>500</code>. Look how much <code>total</code> is like <code>count</code>. Most procedures on lists have this shape: ask <code>null?</code>, do something with the <code>car</code>, and call again on the <code>cdr</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can two procedures call each other?</p>
+    <pre class="fx">(define even-split? (-&gt; (int) bool)
+  (letrec ((ev (-&gt; (int) bool)
+             (lambda (n) (if (&gt; n 0) (od (- n 1)) #t)))
+           (od (-&gt; (int) bool)
+             (lambda (n) (if (&gt; n 0) (ev (- n 1)) #f))))
+    ev))
+(even-split? 10)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">even-split? : (subr pure (int) bool) ! pure
+#t : bool ! (read (globals even-split?))</pre>
+    <p>In one <code>letrec</code>, yes. Around the loop from <code>ev</code> to <code>od</code> and back to <code>ev</code>, <code>n</code> has gone down twice, above a fixed floor. Pure.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How many times can the take be halved before there is nothing left to split?</p>
+    <pre class="fx">(define halvings (-&gt; (int) int)
+  (letrec ((go (-&gt; (int) int)
+             (lambda (n)
+               (if (&lt;= n 1)
+                   0
+                   (+ 1 (go (quotient n 2)))))))
+    go))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `go` is declared a (subr pure (int) int): a (subr pure (int) int) is expected here, and this is a (subr spin (int) int)
+  beyond what is expected, it has spin; it may not end: nothing smaller, or related, is passed by the call of `go` in `go`</pre>
+    <p>Refused: &quot;nothing smaller, or related, is passed.&quot;</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But half of <code>n</code> <em>is</em> smaller than <code>n</code>, when <code>n</code> is more than <code>1</code>!</p>
+  </div>
+  <div class="a">
+    <p>It is. We can see that. FX-26 knows about parts of lists and about counting by ones, up or down. It does not know about halves.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So <code>spin</code> does not mean &quot;this runs for ever&quot;.</p>
+  </div>
+  <div class="a">
+    <p>It means &quot;nobody has shown that it stops&quot;. When the checker cannot see it, we say <code>spin</code>, and we tell no lie.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(define halvings (subr spin (int) int)
+  (letrec ((go (subr spin (int) int)
+             (lambda (n)
+               (if (&lt;= n 1)
+                   0
+                   (+ 1 (go (quotient n 2)))))))
+    go))
+(halvings 500)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">halvings : (subr spin (int) int) ! pure
+8 : int ! (maxeff spin (read (globals halvings)))</pre>
+    <p>Eight, honestly labelled.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Here is a strange one. If <code>n</code> is even, halve it. If it is odd, triple it and add one. How many steps until it reaches <code>1</code>?</p>
+    <pre class="fx">(define steps (subr spin (int) int)
+  (letrec ((go (subr spin (int int) int)
+             (lambda (n k)
+               (if (= n 1)
+                   k
+                   (go (if (= 0 (remainder n 2))
+                           (quotient n 2)
+                           (+ (* 3 n) 1))
+                       (+ k 1))))))
+    (lambda (n) (go n 0))))
+(steps 27)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">steps : (subr spin (int) int) ! pure
+111 : int ! (maxeff spin (read (globals steps)))</pre>
+    <p>A hundred and eleven steps for <code>27</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Could we drop the <code>spin</code> from that one, if we were clever enough?</p>
+  </div>
+  <div class="a">
+    <p>Nobody knows. Whether it always reaches <code>1</code> is a question people have been asking since the 1930s. FX-26 does not pretend to know either.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Fifth Law</h2>
+  <p>A procedure that finds itself by looking up a global may find anything.<br>
+    A procedure that must find itself binds itself, with <code>letrec</code>.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>We have counted, searched and added, and it cost us nothing but looks. Does anything in this language ever <em>change</em>?</p>
+  </div>
+  <div class="a">
+    <p>Bring a torch. We are going into the vault.</p>
+  </div>
+</section>
+
+<nav class="pager"><a href="02-the-crew-is-a-list.html">&larr; 2. The Crew Is a List</a><a href="../index.html">Contents</a><a href="04-a-cell-in-the-vault.html">4. A Cell in the Vault &rarr;</a></nav>
+</main>
+</body>
+</html>

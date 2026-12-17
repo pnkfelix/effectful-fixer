@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. A Cell in the Vault — The Effectful Fixer</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main>
+<nav class="pager"><a href="03-again-and-again.html">&larr; 3. Again, and Again, and Will It Ever End?</a><a href="../index.html">Contents</a><a href="05-what-happens-in-the-region.html">5. What Happens in the Region &rarr;</a></nav>
+<h1>4. A Cell in the Vault</h1>
+
+<section class="frame">
+  <div class="q">
+    <p>What is this?</p>
+    <pre class="fx" data-keep>(define stash (ref int @vault) (new 0))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">stash : (ref int @vault) ! (alloc @vault)</pre>
+    <p>A <em>cell</em>. <code>(new 0)</code> makes a box with <code>0</code> in it, and <code>stash</code> is our name for the box.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Read the type.</p>
+  </div>
+  <div class="a">
+    <p><code>(ref int @vault)</code>: a reference to a cell that holds an <code>int</code>, and the cell is at <code>@vault</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>@vault</code>?</p>
+  </div>
+  <div class="a">
+    <p>A <em>region</em>. A region is a name for where cells are. The <code>@</code> says &quot;this is a region, and this is its name&quot;.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Did we have to build a vault first?</p>
+  </div>
+  <div class="a">
+    <p>No. We said <code>@vault</code>, and there it was. A region is a name the checker keeps track of, not a room with walls.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Defining <code>take</code> in chapter 1 was pure. Defining <code>stash</code> was not.</p>
+  </div>
+  <div class="a">
+    <p><code>(alloc @vault)</code>. Something was <em>made</em>, at <code>@vault</code>, that was not there before. That is worth saying: make it twice and there are two.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is in the stash?</p>
+    <pre class="fx">(get stash)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">0 : int ! (maxeff (read @vault) (read (globals stash)))</pre>
+    <p><code>0</code>. <code>get</code> looks inside a cell.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>It took two looks.</p>
+  </div>
+  <div class="a">
+    <p>Two different kinds. <code>(read (globals stash))</code> is the look at the name, to find out <em>which</em> cell. <code>(read @vault)</code> is the look inside the cell.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Now put the take in.</p>
+    <pre class="fx" data-keep>(set stash 500)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#u : unit ! (maxeff (write @vault) (read (globals stash)))</pre>
+    <p>Done.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What did we get?</p>
+  </div>
+  <div class="a">
+    <p><code>#u</code>. Nothing worth getting.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And what did it take?</p>
+  </div>
+  <div class="a">
+    <p><code>(write @vault)</code>. Something at <code>@vault</code> is not what it was.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So this is why anyone wants <code>#u</code>.</p>
+  </div>
+  <div class="a">
+    <p>Yes. With <code>set</code>, the effect is the whole point, and the value is a receipt.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is in the stash now?</p>
+    <pre class="fx">(get stash)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">500 : int ! (maxeff (read @vault) (read (globals stash)))</pre>
+    <p><code>500</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>We asked <code>(get stash)</code> twice and got two different answers.</p>
+  </div>
+  <div class="a">
+    <p>We did. Nothing in chapters 1 to 3 could do that. It is exactly what a <code>read</code> warns of: the answer depends on when we look, because somebody may <code>write</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can the stash hold the crowbar?</p>
+    <pre class="fx">(set stash 'crowbar)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: a int is expected here, and this is a symbol</pre>
+    <p>No. What is in a cell may change. The <em>type</em> of what is in it never does.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Let us write a procedure to make a deposit.</p>
+    <pre class="fx">(define* deposit! (-&gt; (int) unit)
+  (lambda (n) (set stash (+ (get stash) n))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `deposit!` is declared a (subr (read @globals) (int) unit): a (subr (read @globals) (int) unit) is expected here, and this is a (subr (maxeff (read @vault) (write @vault) (read (globals stash))) (int) unit)
+  beyond what is expected, it has (maxeff (read @vault) (write @vault))</pre>
+    <p>Refused. The star found the look at <code>stash</code>, but it finds only looks at globals. The rest we must say.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is the rest?</p>
+  </div>
+  <div class="a">
+    <p>&quot;Beyond what is expected, it has <code>(maxeff (read @vault) (write @vault))</code>.&quot; FX-26 has told us the answer.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then we say it.</p>
+    <pre class="fx" data-keep>(define* deposit! (subr (maxeff (read @vault) (write @vault)) (int) unit)
+  (lambda (n) (set stash (+ (get stash) n))))
+(define* balance (subr (read @vault) () int)
+  (lambda () (get stash)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">deposit! : (subr (maxeff (read @vault) (write @vault) (read (globals stash))) (int) unit) ! pure
+balance : (subr (maxeff (read @vault) (read (globals stash))) () int) ! pure</pre>
+    <p>Two procedures. One reads and writes the vault. The other only reads it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Were the definitions themselves effects on the vault?</p>
+  </div>
+  <div class="a">
+    <p>No. Both are pure. Remember the Second Law: the reading and writing wait in the types.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(balance)</code>?</p>
+    <pre class="fx">(balance)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">500 : int ! (maxeff (read @vault) (read (globals balance stash)))</pre>
+    <p><code>500</code>. Now the <code>(read @vault)</code> is paid.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How do we do one thing and then another?</p>
+    <pre class="fx">(begin (deposit! 100) (deposit! 100) (balance))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">700 : int ! (maxeff (read @vault) (write @vault) (read (globals balance deposit! stash)))</pre>
+    <p>With <code>begin</code>. It does each in order and gives the value of the last. Its effect is everything any of them took.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Does the order matter?</p>
+  </div>
+  <div class="a">
+    <p>Now it does. Had we asked for the balance first and made the deposits after, we would have been told <code>500</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>When did the order <em>not</em> matter?</p>
+  </div>
+  <div class="a">
+    <p>Whenever nothing wrote. Two reads may be done in either order, or at once. That will be the whole of chapter 10.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A second cell, somewhere else.</p>
+    <pre class="fx" data-keep>(define till (ref int @till) (new 20))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">till : (ref int @till) ! (alloc @till)</pre>
+    <p>A cell at <code>@till</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What does this take?</p>
+    <pre class="fx">(set till (+ (get till) 5))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#u : unit ! (maxeff (read @till) (write @till) (read (globals till)))</pre>
+    <p>It reads and writes <code>@till</code>. It says nothing about <code>@vault</code>, because it did nothing there.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>If we call <code>(balance)</code>, then do that to the till, then call <code>(balance)</code> again, can the two balances differ?</p>
+  </div>
+  <div class="a">
+    <p>No. <code>balance</code> reads <code>@vault</code> and nothing else. The till business wrote <code>@till</code> and nothing else. Different regions never get in each other&#x27;s way.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And we know that without reading the code of <code>balance</code>.</p>
+  </div>
+  <div class="a">
+    <p>We know it from the types alone. That is what the regions are for.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>May two cells be at the same region?</p>
+    <pre class="fx">(define decoy (ref int @vault) (new 0))
+(set decoy 1)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">decoy : (ref int @vault) ! (alloc @vault)
+#u : unit ! (maxeff (write @vault) (read (globals decoy)))</pre>
+    <p>As many as we like. The effect <code>(write @vault)</code> says <em>some</em> cell at <code>@vault</code> was written. It does not say which.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So a region is a crowd of cells that we agree not to tell apart.</p>
+  </div>
+  <div class="a">
+    <p>Just so. Put cells in one region when the difference does not matter. Put them in two when we want the types to keep them apart.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What if we do not say where a new cell goes?</p>
+    <pre class="fx">(new 0)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#&lt;box 0&gt; : (ref int @r.1) ! (alloc @r.1)</pre>
+    <p>FX-26 makes up a region for it, here <code>@r.1</code>, shared with nothing. To choose, say <code>(the (ref int @vault) (new 0))</code>, or give the definition a type as we did for <code>stash</code>.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Sixth Law</h2>
+  <p>A cell lives at a region.<br>
+    To make one is <code>alloc</code>, to look inside is <code>read</code>, to change it is <code>write</code>;<br>
+    and every effect names the region, never the cell.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>Can a cell hold something bigger than a number?</p>
+    <pre class="fx">(define roster (ref (listof symbol) @vault) (new (list 'fixer)))
+(set roster (cons 'driver (get roster)))
+(get roster)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">roster : (ref (listof symbol acyclic) @vault) ! (alloc @vault)
+#u : unit ! (maxeff (read @vault) (write @vault) (read (globals roster)))
+(driver fixer) : (listof symbol acyclic) ! (maxeff (read @vault) (read (globals roster)))</pre>
+    <p>It can hold anything with a type. Notice what changed: the cell. The old list <code>(fixer)</code> is still an <code>acyclic</code> list, exactly as it was, and now it is the rest of a new one.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can a procedure make a cell and hand it back?</p>
+    <pre class="fx">(define fresh-cell (subr (alloc @vault) () (ref int @vault))
+  (lambda () (new 0)))
+(fresh-cell)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fresh-cell : (subr (alloc @vault) () (ref int @vault)) ! pure
+#&lt;box 0&gt; : (ref int @vault) ! (maxeff (alloc @vault) (read (globals fresh-cell)))</pre>
+    <p>Yes, and its type must say <code>(alloc @vault)</code>. Each call makes another.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can a procedure make a cell and keep it to itself?</p>
+    <pre class="fx" data-keep>(define make-meter
+  (subr (alloc @m) () (subr (maxeff (read @m) (write @m)) () int))
+  (lambda ()
+    (let ((c (the (ref int @m) (new 0))))
+      (lambda () (begin (set c (+ 1 (get c))) (get c))))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">make-meter : (subr (alloc @m) () (subr (maxeff (read @m) (write @m)) () int)) ! pure</pre>
+    <p><code>let</code> gives the name <code>c</code> to a new cell, for as long as the body lasts. And the body is a <code>lambda</code>, which goes on holding <code>c</code> after <code>make-meter</code> has returned.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>That is a long type.</p>
+  </div>
+  <div class="a">
+    <p>Read it in two parts. Calling <code>make-meter</code> takes <code>(alloc @m)</code>, and gives back a procedure. Calling <em>that</em> procedure reads and writes <code>@m</code>, and gives an <code>int</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A latent effect inside a latent effect.</p>
+  </div>
+  <div class="a">
+    <p>A plan that hands out plans.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx" data-keep>(define tick (make-meter))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">tick : (subr (maxeff (read @m) (write @m)) () int) ! (maxeff (alloc @m) (read (globals make-meter)))</pre>
+    <p>Now, at last, the <code>(alloc @m)</code> is paid. <code>tick</code> is a procedure with a cell of its own behind it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(tick)</code>? And <code>(tick)</code>?</p>
+    <pre class="fx" data-keep>(tick)
+(tick)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">1 : int ! (maxeff (read @m) (write @m) (read (globals tick)))
+2 : int ! (maxeff (read @m) (write @m) (read (globals tick)))</pre>
+    <p><code>1</code>, and then <code>2</code>. The same call, twice, and two answers. The type of <code>tick</code> said that might happen: it writes.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Does a second meter share the first one&#x27;s cell?</p>
+    <pre class="fx">(define tock (make-meter))
+(tock)
+(tick)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">tock : (subr (maxeff (read @m) (write @m)) () int) ! (maxeff (alloc @m) (read (globals make-meter)))
+1 : int ! (maxeff (read @m) (write @m) (read (globals tock)))
+3 : int ! (maxeff (read @m) (write @m) (read (globals tick)))</pre>
+    <p>No. <code>tock</code> starts from <code>1</code>, and <code>tick</code>, called twice already, says <code>3</code>. Two cells.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But both are at <code>@m</code>. Do the types know they are apart?</p>
+  </div>
+  <div class="a">
+    <p>They do not. As far as the types can tell, <code>tock</code> might disturb <code>tick</code>. That is the price of putting both in one region, and chapter 6 will show how to let whoever calls <code>make-meter</code> choose a region for each.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>One last cell. Can it hold a procedure?</p>
+    <pre class="fx">(define hook (ref (subr (read @vault) () int) @vault)
+  (new (lambda () 0)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: a procedure kept in `@vault` reads `@vault`, so it could reach itself: it must say `spin`, and it is a (subr (read @vault) () int)</pre>
+    <p>Refused, and for a reason we have met before in other clothes.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>&quot;A procedure kept in <code>@vault</code> reads <code>@vault</code>, so it could reach itself.&quot;</p>
+  </div>
+  <div class="a">
+    <p>A procedure kept in a cell, that may look in that same cell, may find itself there and call what it finds. It is the global <code>count</code> of chapter 3 all over again: a loop with no <code>letrec</code> in sight, tied by a <code>set</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And what must such a procedure say?</p>
+  </div>
+  <div class="a">
+    <p><code>spin</code>. The Fourth Law has no exceptions.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Everything in this chapter had an effect, and every effect showed. Is there no privacy at all?</p>
+  </div>
+  <div class="a">
+    <p>There is. It is the best trick in the book, and it is next.</p>
+  </div>
+</section>
+
+<nav class="pager"><a href="03-again-and-again.html">&larr; 3. Again, and Again, and Will It Ever End?</a><a href="../index.html">Contents</a><a href="05-what-happens-in-the-region.html">5. What Happens in the Region &rarr;</a></nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. On Ice — The Effectful Fixer</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main>
+<nav class="pager"><a href="07-the-take.html">&larr; 7. The Take</a><a href="../index.html">Contents</a><a href="09-the-getaway.html">9. The Getaway &rarr;</a></nav>
+<h1>8. On Ice</h1>
+
+<section class="frame">
+  <div class="q">
+    <p>Three of the crew, waiting in the alley.</p>
+    <pre class="fx" data-keep>(define line (listof symbol @alley)
+  (list 'ozzie 'kim 'vera))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">line : (listof symbol @alley) ! (alloc @alley)</pre>
+    <p>A list, but not like the lists we know. This one is at <code>@alley</code>, a region of the ordinary kind, like <code>@vault</code>. And making it was not pure: <code>(alloc @alley)</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What difference does a region make to a list?</p>
+    <pre class="fx">(car line)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">ozzie : symbol ! (maxeff (read @alley) (read (globals line)))</pre>
+    <p>Looking at it is now a <code>(read @alley)</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Why?</p>
+    <pre class="fx" data-keep>(set-car! line 'mole)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#u : unit ! (maxeff (write @alley) (read (globals line)))</pre>
+    <p>Because it can change. <code>set-car!</code> puts something new at the front of a pair. <code>(write @alley)</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">line</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(mole kim vera) : (listof symbol @alley) ! (read (globals line))</pre>
+    <p>The mole has taken Ozzie&#x27;s place. The pairs of this list are cells.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can we do that to our old crew?</p>
+    <pre class="fx">(define crew (listof symbol) (list 'driver 'fixer 'lookout))
+(set-car! crew 'mole)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">crew : (listof symbol acyclic) ! pure
+fixpt: this writes frozen data, whose region is `const`</pre>
+    <p>No. &quot;This writes frozen data.&quot; An <code>acyclic</code> list is on ice: nobody writes it, ever. That is why reading one was never an effect.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Count the alley.</p>
+    <pre class="fx">(define count-alley (subr (read @alley) ((listof symbol @alley)) int)
+  (letrec ((go (subr (read @alley) ((listof symbol @alley)) int)
+             (lambda (xs)
+               (if (null? xs)
+                   0
+                   (+ 1 (go (cdr xs)))))))
+    go))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `go` is declared a (subr (read @alley) ((listof symbol @alley)) int): a (subr (read @alley) ((listof symbol @alley)) int) is expected here, and this is a (subr (maxeff (read @alley) spin) ((listof symbol @alley)) int)
+  beyond what is expected, it has spin; it may not end: nothing smaller, or related, is passed by the call of `go` in `go` (a part of a list that may be written is no smaller: it may be cyclic)</pre>
+    <p>Refused! We said <code>(read @alley)</code>, and that was right, and it was not enough.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>&quot;A part of a list that may be written is no smaller: it may be cyclic.&quot; What is cyclic?</p>
+  </div>
+  <div class="a">
+    <p>A list that goes round. Watch.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx" data-keep>(set-cdr! (cdr (cdr line)) line)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#u : unit ! (maxeff (read @alley) (write @alley) (read (globals line)))</pre>
+    <p><code>(cdr (cdr line))</code> is the last pair, the one holding <code>vera</code>. <code>set-cdr!</code> changes its rest. Its rest was <code>nil</code>. Now its rest is the whole line.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So after <code>vera</code> comes…</p>
+  </div>
+  <div class="a">
+    <p>The <code>mole</code>. Then <code>kim</code>. Then <code>vera</code>. Then the <code>mole</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">line
+(car (cdr (cdr (cdr line))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#0=(mole kim vera . #0#) : (listof symbol @alley) ! (read (globals line))
+mole : symbol ! (maxeff (read @alley) (read (globals line)))</pre>
+    <p>FX-26 prints it as well as anyone could: <code>#0=</code> marks a spot and <code>#0#</code> says &quot;and here we are back at it&quot;. Three steps down the line, and we are at the front again.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What would <code>count-alley</code> have done with that?</p>
+  </div>
+  <div class="a">
+    <p><code>1 +</code> <code>1 +</code> <code>1 +</code> <code>1 +</code> … for ever. The checker was right to refuse. We may write it if we say <code>spin</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(define count-alley (subr (maxeff (read @alley) spin) ((listof symbol @alley)) int)
+  (letrec ((go (subr (maxeff (read @alley) spin) ((listof symbol @alley)) int)
+             (lambda (xs)
+               (if (null? xs)
+                   0
+                   (+ 1 (go (cdr xs)))))))
+    go))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">count-alley : (subr (maxeff (read @alley) spin) ((listof symbol @alley)) int) ! pure</pre>
+    <p>Accepted, and not to be called on <code>line</code> by anyone in a hurry.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How did a list come to hold itself? In chapter 3 we said a thing built from what was there before cannot.</p>
+  </div>
+  <div class="a">
+    <p>It was not built that way. It was built, and <em>then written</em>. Every cycle in every piece of data is made by a write that comes after the making.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So no writes, no cycles.</p>
+  </div>
+  <div class="a">
+    <p>And that is the whole meaning of the word <code>acyclic</code>: this was built and never written, so it has no cycles, so walking it ends.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>We have some good procedures: <code>count</code>, <code>each</code>, <code>fold</code>. Here is <code>count</code> again, from chapter 6.</p>
+    <pre class="fx" data-keep>(define count (poly ((t type)) (-&gt; ((listof t)) int))
+  (letrec ((go (-&gt; ((listof t)) int)
+             (lambda (xs)
+               (if (null? xs)
+                   0
+                   (+ 1 (go (cdr xs)))))))
+    go))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">count : (poly ((t type)) (subr pure ((listof t acyclic)) int)) ! pure</pre>
+    <p>Pure, for a list of anything.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Does it work on the alley?</p>
+    <pre class="fx">(count line)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a (listof symbol @alley), where a (listof symbol acyclic) is expected</pre>
+    <p>No. It asks for an <code>acyclic</code> list. <code>line</code> is not one, and for good reason.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then there are two worlds: lists we can change, and lists we can trust.</p>
+  </div>
+  <div class="a">
+    <p>There is a door between them. It opens one way.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx" data-keep>(define roster
+  (letfreeze r
+    (let ((xs (the (listof symbol r) (list 'ozzie 'kim 'vera))))
+      (begin (set-car! xs 'mole)
+             xs))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">roster : (listof symbol const) ! pure</pre>
+    <p><code>letfreeze</code> is like <code>letregion</code>: it makes a private region <code>r</code>, and inside it we may build and write as we please. But this time the value <em>is</em> allowed out.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>In chapter 5, a value whose type mentioned <code>r</code> could never leave.</p>
+  </div>
+  <div class="a">
+    <p>This one leaves with its <code>r</code> turned into <code>const</code>: the region of frozen things. Look at the type of <code>roster</code>: <code>(listof symbol const)</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And defining it was pure, though we wrote.</p>
+  </div>
+  <div class="a">
+    <p>The writes were at <code>r</code>, and <code>r</code> is gone. The Seventh Law.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">roster
+(car roster)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(mole kim vera) : (listof symbol const) ! (read (globals roster))
+mole : symbol ! (read (globals roster))</pre>
+    <p>The mole is in it; the write happened. And <code>(car roster)</code> took only a look at the name. Reading frozen data is not an effect.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can we write it now?</p>
+    <pre class="fx">(set-car! roster 'ozzie)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: this writes frozen data, whose region is `const`</pre>
+    <p>Never again.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How can FX-26 be sure nobody kept a way in?</p>
+  </div>
+  <div class="a">
+    <p>Because the only thing that came out of the <code>letfreeze</code> was its value, and its value came out frozen. Nothing else that knew <code>r</code> survived.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What if something tries to survive?</p>
+    <pre class="fx">(letfreeze r
+  (let ((c (the (ref int r) (new 0))))
+    (lambda () (set c 1))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: the value of `letfreeze r` could still write its region's data: its type is (subr (write r) () unit)</pre>
+    <p>&quot;The value of <code>letfreeze r</code> could still write its region&#x27;s data.&quot; A procedure that writes <code>r</code> would be a key to the freezer. It may not leave.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So <code>roster</code> is <code>const</code>. Is it <code>acyclic</code>?</p>
+    <pre class="fx">(count roster)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a (listof symbol const), where a (listof symbol acyclic) is expected</pre>
+    <p>No. <code>const</code> says it will not change from now on. It does not say what was done to it before the door shut. We did write it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But we only changed a name. We made no cycle.</p>
+  </div>
+  <div class="a">
+    <p>We know that. The type knows only that there were writes.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is there a frozen list with a cycle in it?</p>
+    <pre class="fx" data-keep>(define ring
+  (letfreeze r
+    (let ((xs (the (listof symbol r) (list 'north 'east 'south 'west))))
+      (begin (set-cdr! (cdr (cdr (cdr xs))) xs)
+             xs))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">ring : (listof symbol const) ! pure</pre>
+    <p>There is now. A patrol route: after west comes north.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">ring</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#0=(north east south west . #0#) : (listof symbol const) ! (read (globals ring))</pre>
+    <p>It goes round, and it will go round for ever, since nobody can write it again.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What if the body of a <code>letfreeze</code> builds, and never writes?</p>
+    <pre class="fx">(letfreeze r
+  (the (listof symbol r) (list 'ozzie 'kim 'vera)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(ozzie kim vera) : (listof symbol acyclic) ! pure</pre>
+    <p>Then FX-26 has seen for itself that there was no write, and the value comes out not merely <code>const</code> but <code>acyclic</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So <code>acyclic</code> is <code>const</code>, and better.</p>
+  </div>
+  <div class="a">
+    <p>Frozen, and never written at all. Every <code>acyclic</code> thing is <code>const</code>. Not the other way round.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Tenth Law</h2>
+  <p>What is frozen is never written again, so reading it takes nothing.<br>
+    What was never written has no cycles, so walking it ends.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>Poor <code>roster</code>. Frozen, harmless, three long, and <code>count</code> will not take it.</p>
+  </div>
+  <div class="a">
+    <p>There is one more door. We can <em>look</em>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(acyclic roster
+  (ok (count ok))
+  -1)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">3 : int ! (read (globals count roster))</pre>
+    <p><code>(acyclic e (x body) otherwise)</code> examines <code>e</code> as the program runs. If there is no cycle in it, <code>body</code> is done, with <code>x</code> naming the very same thing at a better type. If there is one, <code>otherwise</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Why does the check need a new name?</p>
+  </div>
+  <div class="a">
+    <p>Because <code>roster</code> is still a <code>(listof symbol const)</code>, as it was declared. <code>ok</code> is the same list, known to be <code>acyclic</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And the patrol route?</p>
+    <pre class="fx">(acyclic ring
+  (ok (count ok))
+  -1)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">-1 : int ! (read (globals count ring))</pre>
+    <p><code>-1</code>. It does go round.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can we look at <code>line</code> that way, in the alley?</p>
+  </div>
+  <div class="a">
+    <p>No. The look is only for frozen things. <code>line</code> is not frozen: someone could tie it in a knot the moment after we looked, and the look would have proved nothing.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So the order is: build, freeze, and then trust.</p>
+  </div>
+  <div class="a">
+    <p>Write while it is yours alone. Freeze it when you hand it over. After that everybody may read it, in any order, at any time, and nobody need say so.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>In any order, and at any time. That is the second time we have heard that.</p>
+  </div>
+  <div class="a">
+    <p>We shall hear it once more, in chapter 10, when the whole crew works at once. But first somebody has to learn to leave in a hurry.</p>
+  </div>
+</section>
+
+<nav class="pager"><a href="07-the-take.html">&larr; 7. The Take</a><a href="../index.html">Contents</a><a href="09-the-getaway.html">9. The Getaway &rarr;</a></nav>
+</main>
+</body>
+</html>

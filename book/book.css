@@ -1,0 +1,46 @@
+:root { --paper:#fbf8f1; --ink:#22201c; --rule:#cfc6b4; --soft:#6d6558; --code:#f1ebdd; --out:#e9efe6; --law:#7a2e1f; }
+@media (prefers-color-scheme: dark) {
+  :root { --paper:#1b1a17; --ink:#e8e2d5; --rule:#47423a; --soft:#a69d8d; --code:#26241f; --out:#1f2721; --law:#e0917c; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+a { color: inherit; }
+
+/* The title page */
+header.title { text-align: center; padding: 5rem 0 3rem; }
+header.title h1 { font-size: 3rem; margin: 0; letter-spacing: .02em; }
+header.title p { color: var(--soft); font-style: italic; margin: .75rem 0 0; }
+nav.contents ol { max-width: 26rem; margin: 0 auto; padding: 0; list-style: none; }
+nav.contents li { margin: .3rem 0; }
+
+/* A chapter */
+h1 { font-size: 1.9rem; font-weight: normal; text-align: center; margin: 3rem 0 2.5rem; }
+nav.pager { display: flex; justify-content: space-between; gap: 1rem; font-size: .9rem; color: var(--soft); }
+nav.pager:last-child { margin-top: 3rem; border-top: 3px double var(--rule); padding-top: 1rem; }
+
+/* A frame: the question on the left, the answer on the right */
+.frame { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
+.frame > div { padding: .7rem 1rem; min-width: 0; }
+.frame .q { border-right: 1px solid var(--rule); }
+.frame p, .prose p { margin: 0 0 .6rem; }
+.frame p:last-child { margin-bottom: 0; }
+.prose { max-width: 42rem; margin: 0 auto 1rem; }
+
+code, pre { font: .82em/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+code { background: var(--code); padding: .05em .25em; border-radius: 3px; }
+pre { margin: .4rem 0 .6rem; padding: .55rem .7rem; border-radius: 4px; background: var(--code); overflow-x: auto; }
+pre.out { background: var(--out); border-left: 3px solid var(--rule); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A law */
+aside.law { margin: 2.2rem auto; max-width: 36rem; border: 3px double var(--law); padding: 1rem 1.5rem 1.1rem; text-align: center; }
+aside.law h2 { margin: 0 0 .5rem; font-weight: normal; font-variant: small-caps; letter-spacing: .08em; color: var(--law); font-size: 1.15rem; }
+aside.law p { margin: 0; font-style: italic; }
+aside.law code { font-style: normal; }
+
+@media (max-width: 720px) {
+  .frame { grid-template-columns: 1fr; }
+  .frame .q { border-right: 0; padding-bottom: .2rem; }
+  .frame .a { padding-left: 2rem; }
+}
+pre.shell { background: none; border: 1px solid var(--rule); }

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. What You Get, and What It Took — The Effectful Fixer</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main>
+<nav class="pager"><a href="00-before-you-begin.html">&larr; Before You Begin</a><a href="../index.html">Contents</a><a href="02-the-crew-is-a-list.html">2. The Crew Is a List &rarr;</a></nav>
+<h1>1. What You Get, and What It Took</h1>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>5</code>?</p>
+  </div>
+  <div class="a">
+    <p>A number.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What does FX-26 say it is?</p>
+    <pre class="fx">5</pre>
+  </div>
+  <div class="a">
+    <pre class="out">5 : int ! pure</pre>
+    <p>It says three things, and it always says three things.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is the first thing?</p>
+  </div>
+  <div class="a">
+    <p><code>5</code>, the <em>value</em>. It is what we get.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is the second thing, after the colon?</p>
+  </div>
+  <div class="a">
+    <p><code>int</code>, the <em>type</em>. It is the kind of thing we get.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And the third thing, after the bang?</p>
+  </div>
+  <div class="a">
+    <p><code>pure</code>, the <em>effect</em>. It is what it took to get it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What did it take to get <code>5</code>?</p>
+  </div>
+  <div class="a">
+    <p>Nothing. That is what <code>pure</code> means: nothing was read, nothing was written, nothing was made, and nobody will ever know we asked.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is this a number?</p>
+    <pre class="fx">'crowbar</pre>
+  </div>
+  <div class="a">
+    <pre class="out">crowbar : symbol ! pure</pre>
+    <p>No. It is a <code>symbol</code>: a name, and nothing but a name. The quote keeps FX-26 from asking what the name stands for.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is the effect of <code>&#x27;crowbar</code>?</p>
+  </div>
+  <div class="a">
+    <p><code>pure</code>. We only wrote a name down.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What are these?</p>
+    <pre class="fx">"the vault"
+#\v
+#t
+#f</pre>
+  </div>
+  <div class="a">
+    <pre class="out">"the vault" : string ! pure
+#\v : char ! pure
+#t : bool ! pure
+#f : bool ! pure</pre>
+    <p>A <code>string</code>, a <code>char</code>, and the two <code>bool</code>s.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And this?</p>
+    <pre class="fx">#u</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#u : unit ! pure</pre>
+    <p>The one value of type <code>unit</code>. It is what we get when there is nothing worth getting.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Why would anyone want nothing worth getting?</p>
+  </div>
+  <div class="a">
+    <p>Wait for chapter 4. Somebody is going to open a vault, and what matters will be what it took.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(* 6 7)</code>?</p>
+    <pre class="fx">(* 6 7)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">42 : int ! pure</pre>
+    <p>Forty-two. The procedure comes first, then what it is given, all inside one pair of parentheses.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And <code>(- 10 (* 2 3))</code>?</p>
+    <pre class="fx">(- 10 (* 2 3))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">4 : int ! pure</pre>
+    <p>Four. The inside is worked out first.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is the type of <code>(+ 2 3)</code>?</p>
+    <pre class="fx">(+ 2 3)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">5 : (nat 5) ! pure</pre>
+    <p><code>(nat 5)</code>: a natural number, and that natural number is five. FX-26 sometimes knows more than <code>int</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is a <code>(nat 5)</code> an <code>int</code>?</p>
+    <pre class="fx">(the int (+ 2 3))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">5 : int ! pure</pre>
+    <p>Yes. <code>(the T e)</code> says &quot;<code>e</code>, and I expect a <code>T</code>&quot;. Whatever is a <code>(nat 5)</code> will do where an <code>int</code> is expected.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(+ 2 &#x27;crowbar)</code>?</p>
+    <pre class="fx">(+ 2 'crowbar)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 2 is a symbol, where a int is expected</pre>
+    <p>It is nothing. There is no value, so there is no type and no effect either.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Did FX-26 try to add them and fail?</p>
+  </div>
+  <div class="a">
+    <p>No. It never tried. It <em>checked</em> first, and a program that does not check does not run.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(&lt; 2 3)</code>?</p>
+    <pre class="fx">(&lt; 2 3)
+(= 2 3)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#t : bool ! pure
+#f : bool ! pure</pre>
+    <p>True, and then false.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(if (&lt; 2 3) &#x27;early &#x27;late)</code>?</p>
+    <pre class="fx">(if (&lt; 2 3) 'early 'late)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">early : symbol ! pure</pre>
+    <p><code>early</code>. The test was true, so <code>if</code> gives its second part. Had it been false, the third.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can the two answers of an <code>if</code> be different kinds of thing?</p>
+    <pre class="fx">(if (&lt; 2 3) 'early 9)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: the branches are a symbol and a int</pre>
+    <p>Not like this. Whichever way the test goes, we must know what we are getting. (There is a way to say &quot;one of these&quot;, and it is in chapter 7.)</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The First Law</h2>
+  <p>Every expression has a value, a type and an effect:<br>
+    what you get, what kind of thing it is, and what it took.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>Now, a name of our own.</p>
+    <pre class="fx" data-keep>(define take int 500)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">take : int ! pure</pre>
+    <p><code>define</code> gives a name, then the type we promise, then the value. FX-26 answers with the name and the type it now has.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What did defining <code>take</code> cost?</p>
+  </div>
+  <div class="a">
+    <p><code>pure</code>. It cost nothing to work out <code>500</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>take</code>?</p>
+    <pre class="fx">take</pre>
+  </div>
+  <div class="a">
+    <pre class="out">500 : int ! (read (globals take))</pre>
+    <p><code>500</code>, an <code>int</code>. But look at what it took.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>It took <code>(read (globals take))</code>. What is that?</p>
+  </div>
+  <div class="a">
+    <p>Our first real effect. To learn what <code>take</code> is, somebody had to <em>look</em>. The name <code>take</code> is a place where a value is kept, and we read that place.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Why is looking worth mentioning?</p>
+  </div>
+  <div class="a">
+    <p>Because what is kept there could change. An answer that depends on looking is only as good as the last look.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What does <code>(* take 2)</code> take?</p>
+    <pre class="fx">(* take 2)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">1000 : int ! (read (globals take))</pre>
+    <p>The same look. Multiplying costs nothing more.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is this?</p>
+    <pre class="fx">(lambda ((n int)) (* n 2))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#&lt;native-closure 2 fields 0 bytes&gt; : (subr pure (int) int) ! pure</pre>
+    <p>A procedure that takes an <code>int</code> named <code>n</code> and gives back twice as much. Its value is not much to look at.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Its type is more interesting. Read it aloud.</p>
+  </div>
+  <div class="a">
+    <p><code>(subr pure (int) int)</code>: a subroutine which, when called, has the effect <code>pure</code>, takes one <code>int</code>, and gives an <code>int</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>There are two <code>pure</code>s on that line.</p>
+  </div>
+  <div class="a">
+    <p>There are. The one inside the type is what <em>calling</em> the procedure will take. The one after the bang is what <em>making</em> it took.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What does making a procedure take?</p>
+  </div>
+  <div class="a">
+    <p>Nothing. A plan is not a job.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Let us give it a name.</p>
+    <pre class="fx" data-keep>(define double (subr pure (int) int)
+  (lambda (n) (* n 2)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">double : (subr pure (int) int) ! pure</pre>
+    <p>Now that the type is written down first, the <code>lambda</code> need not say that <code>n</code> is an <code>int</code>. It is checked <em>against</em> the type.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(double 21)</code>?</p>
+    <pre class="fx">(double 21)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">42 : int ! (read (globals double))</pre>
+    <p><code>42</code>, and it took one look, to find out what <code>double</code> is.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is there a shorter way to write <code>(subr pure (int) int)</code>?</p>
+    <pre class="fx" data-keep>(define triple (-&gt; (int) int)
+  (lambda (n) (* n 3)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">triple : (subr pure (int) int) ! pure</pre>
+    <p><code>(-&gt; (int) int)</code>. The arrow is for procedures that are pure when called, and FX-26 prints the long form back.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(double &#x27;crowbar)</code>?</p>
+    <pre class="fx">(double 'crowbar)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a symbol, where a int is expected</pre>
+    <p>Nothing, again. And notice who complained: not <code>*</code>, deep inside <code>double</code>, but the call, right where the mistake was made.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>The crew has four members.</p>
+    <pre class="fx" data-keep>(define crew-size int 4)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">crew-size : int ! pure</pre>
+    <p>Four it is.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Here is a procedure for an even split of the take.</p>
+    <pre class="fx">(define share (-&gt; (int) int)
+  (lambda (loot) (quotient loot crew-size)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `share` is declared a (subr pure (int) int): a (subr pure (int) int) is expected here, and this is a (subr (read (globals crew-size)) (int) int)
+  beyond what is expected, it has (read (globals crew-size))</pre>
+    <p>It is refused!</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But why? It only divides.</p>
+  </div>
+  <div class="a">
+    <p>It divides by <code>crew-size</code>, and to know <code>crew-size</code> it must look. We promised, with that arrow, a procedure that is pure when called. This one is not.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What does the message say <code>share</code> really is?</p>
+  </div>
+  <div class="a">
+    <p>A <code>(subr (read (globals crew-size)) (int) int)</code>. The look has moved <em>inside the type</em>, to where the first <code>pure</code> used to be.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then let us say so.</p>
+    <pre class="fx">(define share (subr (read (globals crew-size)) (int) int)
+  (lambda (loot) (quotient loot crew-size)))
+(share take)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">share : (subr (read (globals crew-size)) (int) int) ! pure
+125 : int ! (read (globals crew-size share take))</pre>
+    <p>Now it checks. Defining <code>share</code> is pure. <em>Calling</em> it takes three looks: at <code>share</code>, at <code>take</code>, and, from inside, at <code>crew-size</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>The effect waited in the type until the call.</p>
+  </div>
+  <div class="a">
+    <p>Yes. It is called a <em>latent</em> effect. It is the part of the job written into the plan.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Must we always find and list every global ourselves?</p>
+    <pre class="fx" data-keep>(define* share (-&gt; (int) int)
+  (lambda (loot) (quotient loot crew-size)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">share : (subr (read (globals crew-size)) (int) int) ! pure</pre>
+    <p>No. <code>define*</code> finds the globals the body looks at and adds them to the type for us. We say the rest.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So the star does the looking for looks.</p>
+  </div>
+  <div class="a">
+    <p>And only for looks. Everything else a procedure does, we will have to say ourselves.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(share (double take))</code>?</p>
+    <pre class="fx">(share (double take))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">250 : int ! (read (globals crew-size double share take))</pre>
+    <p><code>250</code>: twice the take, split four ways. Four looks.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Second Law</h2>
+  <p>Making a procedure is pure.<br>
+    What it will do waits in its type, and is paid for where it is called.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>Is that all there is to an effect? Looking at names?</p>
+  </div>
+  <div class="a">
+    <p>It is the smallest one there is. Rest a while. The next chapter has a crew in it.</p>
+  </div>
+</section>
+
+<nav class="pager"><a href="00-before-you-begin.html">&larr; Before You Begin</a><a href="../index.html">Contents</a><a href="02-the-crew-is-a-list.html">2. The Crew Is a List &rarr;</a></nav>
+</main>
+</body>
+</html>

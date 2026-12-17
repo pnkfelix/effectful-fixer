@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. One Plan, Many Jobs — The Effectful Fixer</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main>
+<nav class="pager"><a href="05-what-happens-in-the-region.html">&larr; 5. What Happens in the Region</a><a href="../index.html">Contents</a><a href="07-the-take.html">7. The Take &rarr;</a></nav>
+<h1>6. One Plan, Many Jobs</h1>
+
+<section class="frame">
+  <div class="q">
+    <p>The usual suspects.</p>
+    <pre class="fx" data-keep>(define crew (listof symbol) (list 'driver 'fixer 'lookout))
+(define cuts (listof int) (list 200 200 100))
+(define stash (ref int @vault) (new 0))
+(define till (ref int @till) (new 20))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">crew : (listof symbol acyclic) ! pure
+cuts : (listof int acyclic) ! pure
+stash : (ref int @vault) ! (alloc @vault)
+till : (ref int @till) ! (alloc @till)</pre>
+    <p>A crew, their cuts, a cell in the vault and a cell in the till.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Who is first in the crew? What is the first cut?</p>
+  </div>
+  <div class="a">
+    <p><code>(car crew)</code> and <code>(car cuts)</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Write a procedure <code>first</code> that answers both.</p>
+  </div>
+  <div class="a">
+    <p>For the crew it would be a <code>(-&gt; ((listof symbol)) symbol)</code>. For the cuts, a <code>(-&gt; ((listof int)) int)</code>. The body is <code>(lambda (xs) (car xs))</code> both times.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Two types, one body. Must we write it twice?</p>
+    <pre class="fx" data-keep>(define first (poly ((t type)) (-&gt; ((listof t)) t))
+  (lambda (xs) (car xs)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">first : (poly ((t type)) (subr pure ((listof t acyclic)) t)) ! pure</pre>
+    <p>No. <code>(poly ((t type)) …)</code> says: for any type at all, call it <code>t</code>, here is a procedure from lists of <code>t</code> to <code>t</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(first crew)</code>? And <code>(first cuts)</code>?</p>
+    <pre class="fx">(first crew)
+(first cuts)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">driver : symbol ! (read (globals crew first))
+200 : int ! (read (globals cuts first))</pre>
+    <p>The <code>driver</code>, a <code>symbol</code>; and <code>200</code>, an <code>int</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Who chose <code>t</code>?</p>
+  </div>
+  <div class="a">
+    <p>Whoever called. Given a <code>(listof symbol acyclic)</code>, <code>t</code> can only be <code>symbol</code>. FX-26 worked it out from what it was handed.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can we choose <code>t</code> ourselves?</p>
+    <pre class="fx">(proj first int)
+((proj first int) cuts)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#&lt;native-closure 2 fields 0 bytes&gt; : (subr pure ((listof int acyclic)) int) ! (read (globals first))
+200 : int ! (read (globals cuts first))</pre>
+    <p>With <code>proj</code>. <code>(proj first int)</code> is <code>first</code> with <code>t</code> settled as <code>int</code>: an ordinary <code>(subr pure ((listof int acyclic)) int)</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And if we settle it wrongly?</p>
+    <pre class="fx">((proj first symbol) cuts)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a (listof int acyclic), where a (listof symbol acyclic) is expected</pre>
+    <p>Then it is an ordinary mistake, found in the ordinary place.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Inside <code>first</code>, what may the body do with a <code>t</code>?</p>
+  </div>
+  <div class="a">
+    <p>Pass it along. That is all. The body knows nothing about <code>t</code>: it cannot add one to it, or compare it with <code>&#x27;fixer</code>. One body must do for every type there is.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Count any list.</p>
+    <pre class="fx" data-keep>(define count (poly ((t type)) (-&gt; ((listof t)) int))
+  (letrec ((go (-&gt; ((listof t)) int)
+             (lambda (xs)
+               (if (null? xs)
+                   0
+                   (+ 1 (go (cdr xs)))))))
+    go))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">count : (poly ((t type)) (subr pure ((listof t acyclic)) int)) ! pure</pre>
+    <p>The same <code>count</code> as in chapter 3, with <code>t</code> where <code>symbol</code> was. And still pure: the list is still <code>acyclic</code>, whatever is in it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(count crew)
+(count cuts)
+(count (list crew crew))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">3 : int ! (read (globals count crew))
+3 : int ! (read (globals count cuts))
+2 : int ! (read (globals count crew))</pre>
+    <p>Three symbols, three <code>int</code>s, two lists of symbols.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Here is a procedure that takes a procedure.</p>
+    <pre class="fx" data-keep>(define twice (poly ((t type)) (-&gt; ((-&gt; (t) t) t) t))
+  (lambda (f x) (f (f x))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">twice : (poly ((t type)) (subr pure ((subr pure (t) t) t) t)) ! pure</pre>
+    <p>It takes an <code>f</code> from <code>t</code> to <code>t</code>, and an <code>x</code> that is a <code>t</code>, and does <code>f</code> to <code>x</code> twice.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(twice (lambda ((n int)) (* n 2)) 100)</code>?</p>
+    <pre class="fx">(twice (lambda ((n int)) (* n 2)) 100)
+(twice (lambda ((xs (listof symbol))) (cdr xs)) crew)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">400 : int ! (read (globals twice))
+(lookout) : (listof symbol acyclic) ! (read (globals crew twice))</pre>
+    <p><code>400</code>. And twice the <code>cdr</code> of the crew is <code>(lookout)</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Now let us double the number and, on the way, leave it in the stash.</p>
+    <pre class="fx">(twice (lambda ((n int)) (begin (set stash n) (* n 2))) 100)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a (subr (maxeff (write @vault) (read (globals stash))) (int) int), where a (subr pure (int) int) is expected</pre>
+    <p>Refused. <code>twice</code> asked for an <code>f</code> that is pure when called. This one writes the vault.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Whose fault is that?</p>
+  </div>
+  <div class="a">
+    <p>Ours, when we wrote <code>twice</code>. We said <code>(-&gt; (t) t)</code>, which says more than we meant. <code>twice</code> does not <em>care</em> what <code>f</code> does. It only cares that <code>f</code> is done twice.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can we say &quot;whatever <code>f</code> does&quot;?</p>
+    <pre class="fx" data-keep>(define twice (poly ((t type) (e effect)) (subr e ((subr e (t) t) t) t))
+  (lambda (f x) (f (f x))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">; `twice` redefined
+twice : (poly ((t type) (e effect)) (subr e ((subr e (t) t) t) t)) ! pure</pre>
+    <p>For any type <code>t</code> and any <em>effect</em> <code>e</code>: given an <code>f</code> that takes <code>e</code> when called, <code>twice</code> takes <code>e</code> when called.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(twice (lambda ((n int)) (* n 2)) 100)
+(twice (lambda ((n int)) (begin (set stash n) (* n 2))) 100)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">400 : int ! (read (globals twice))
+400 : int ! (maxeff (write @vault) (read (globals stash twice)))</pre>
+    <p><code>400</code> both times. Look at what each took.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>The first took only its look at <code>twice</code>. The second took <code>(write @vault)</code> as well.</p>
+  </div>
+  <div class="a">
+    <p>One <code>twice</code>. With a pure guest it is pure. With a guest that writes the vault, it writes the vault. It is exactly as well behaved as what it is given.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What kind of thing is <code>e</code>?</p>
+  </div>
+  <div class="a">
+    <p>An effect. <code>t</code> stands for a type and <code>e</code> for an effect, and the word after each says which: <code>type</code>, <code>effect</code>. Those words are called <em>kinds</em>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A procedure for the crew: do <code>f</code> to every member of a list, and make a list of the answers.</p>
+    <pre class="fx" data-keep>(define each (poly ((a type) (b type) (e effect))
+               (subr e ((subr e (a) b) (listof a)) (listof b)))
+  (letrec ((go (subr e ((subr e (a) b) (listof a)) (listof b))
+             (lambda (f xs)
+               (if (null? xs)
+                   nil
+                   (cons (f (car xs)) (go f (cdr xs)))))))
+    go))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">each : (poly ((a type) (b type) (e effect)) (subr e ((subr e (a) b) (listof a acyclic)) (listof b acyclic))) ! pure</pre>
+    <p>Two types this time, because <code>f</code> may turn an <code>a</code> into something else, a <code>b</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(each (lambda ((n int)) (quotient n 2)) cuts)
+(each (lambda ((who symbol)) (eq? who 'fixer)) crew)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(100 100 50) : (listof int acyclic) ! (read (globals cuts each))
+(#f #t #f) : (listof bool acyclic) ! (read (globals crew each))</pre>
+    <p>Half of each cut; and, for each member, whether they are the fixer.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Is <code>each</code> pure?</p>
+  </div>
+  <div class="a">
+    <p>Ask rather: was the guest pure? Both of those were, so both calls were.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(each (lambda ((n int)) (begin (set stash (+ (get stash) n)) (get stash))) cuts)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(200 400 500) : (listof int acyclic) ! (maxeff (read @vault) (write @vault) (read (globals cuts each stash)))</pre>
+    <p>A running total, kept in the stash, and the call says so: it reads and writes <code>@vault</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Does <code>each</code> end?</p>
+  </div>
+  <div class="a">
+    <p><code>(cdr xs)</code>. It ends if <code>f</code> does, every time <code>f</code> is called. And if <code>f</code> may spin, then <code>e</code> has <code>spin</code> in it, and so does the call.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Now the cells. Add one to the stash.</p>
+    <pre class="fx" data-no-run>(define bump-stash! (subr (maxeff (read @vault) (write @vault)) ((ref int @vault)) unit)
+  (lambda (c) (set c (+ 1 (get c)))))</pre>
+  </div>
+  <div class="a">
+    <p>That will do for any cell at <code>@vault</code>. It will not take the till.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Why not?</p>
+  </div>
+  <div class="a">
+    <p>The till is a <code>(ref int @till)</code>. A region is part of a cell&#x27;s type, and <code>@till</code> is not <code>@vault</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But the body does not care where the cell is.</p>
+  </div>
+  <div class="a">
+    <p>Then let the caller choose that, too.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx" data-keep>(define bump! (poly ((r region))
+                (subr (maxeff (read r) (write r)) ((ref int r)) unit))
+  (lambda (c) (set c (+ 1 (get c)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">bump! : (poly ((r region)) (subr (maxeff (read r) (write r)) ((ref int r)) unit)) ! pure</pre>
+    <p>For any <em>region</em> <code>r</code>: given a cell at <code>r</code>, it reads and writes <code>r</code>. A third kind.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(bump! stash)
+(bump! till)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#u : unit ! (maxeff (read @vault) (write @vault) (read (globals bump! stash)))
+#u : unit ! (maxeff (read @till) (write @till) (read (globals bump! till)))</pre>
+    <p>The first call reads and writes <code>@vault</code>. The second, <code>@till</code>. Each says exactly where it went.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What are <code>get</code> and <code>new</code>, really?</p>
+    <pre class="fx">get
+new</pre>
+  </div>
+  <div class="a">
+    <pre class="out">#&lt;native-closure 2 fields 0 bytes&gt; : (poly ((r region)) (poly ((t type)) (subr (read r) ((ref t r)) t))) ! pure
+#&lt;native-closure 2 fields 0 bytes&gt; : (poly ((r region)) (poly ((t type)) (subr (alloc r) (t) (ref t r)))) ! pure</pre>
+    <p>They were <code>poly</code> all along. <code>get</code> is: for any region <code>r</code> and any type <code>t</code>, a procedure that reads <code>r</code>, takes a <code>(ref t r)</code> and gives a <code>t</code>. There is nothing special about them. They are procedures with types, like ours.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>In chapter 4, every meter was at <code>@m</code>, and the types could not tell <code>tick</code> from <code>tock</code>.</p>
+    <pre class="fx" data-keep>(define make-meter
+  (poly ((r region))
+    (subr (alloc r) () (subr (maxeff (read r) (write r)) () int)))
+  (lambda ()
+    (let ((c (the (ref int r) (new 0))))
+      (lambda () (begin (set c (+ 1 (get c))) (get c))))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">make-meter : (poly ((r region)) (subr (alloc r) () (subr (maxeff (read r) (write r)) () int))) ! pure</pre>
+    <p>The name <code>r</code> may be used in the body, as we use it here to say where the new cell goes.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx" data-keep>(define tick ((proj make-meter @north)))
+(define tock ((proj make-meter @south)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">tick : (subr (maxeff (read @north) (write @north)) () int) ! (maxeff (alloc @north) (read (globals make-meter)))
+tock : (subr (maxeff (read @south) (write @south)) () int) ! (maxeff (alloc @south) (read (globals make-meter)))</pre>
+    <p>There is no cell to hand <code>make-meter</code> for it to work out <code>r</code> from, so we settle <code>r</code> with <code>proj</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Read the types of <code>tick</code> and <code>tock</code>.</p>
+  </div>
+  <div class="a">
+    <p><code>tick</code> reads and writes <code>@north</code>. <code>tock</code> reads and writes <code>@south</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can calling <code>tock</code> change what <code>tick</code> will say?</p>
+  </div>
+  <div class="a">
+    <p>No, and now the types alone say so.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Eighth Law</h2>
+  <p>When the body does not care, let the caller choose:<br>
+    a type, a region, or an effect.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>One more, and it is a good one. A procedure to boil a list down to a single thing.</p>
+    <pre class="fx" data-keep>(define fold (poly ((a type) (b type) (e effect))
+               (subr e ((subr e (a b) b) b (listof a)) b))
+  (letrec ((go (subr e ((subr e (a b) b) b (listof a)) b)
+             (lambda (f sofar xs)
+               (if (null? xs)
+                   sofar
+                   (go f (f (car xs) sofar) (cdr xs))))))
+    go))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fold : (poly ((a type) (b type) (e effect)) (subr e ((subr e (a b) b) b (listof a acyclic)) b)) ! pure</pre>
+    <p><code>f</code> takes a member and the answer so far, and gives the next answer so far.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(fold + 0 cuts)</code>?</p>
+    <pre class="fx">(fold + 0 cuts)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">500 : int ! (read (globals cuts fold))</pre>
+    <p><code>500</code>. It is <code>total</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And this?</p>
+    <pre class="fx">(fold (lambda ((who symbol) (n int)) (+ 1 n)) 0 crew)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">3 : int ! (read (globals crew fold))</pre>
+    <p><code>3</code>. It is <code>count</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And this?</p>
+    <pre class="fx">(fold (lambda ((who symbol) (rest (listof symbol))) (cons who rest)) nil crew)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">(lookout fixer driver) : (listof symbol acyclic) ! (read (globals crew fold))</pre>
+    <p>The crew, turned around. It is <code>reverse</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Three chapters of procedures, and they were all one procedure.</p>
+  </div>
+  <div class="a">
+    <p>With one type that says, for all of them at once: I end when my list does, and I do what my guest does, and nothing else.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Lists of symbols. Lists of numbers. Is a heist nothing but lists?</p>
+  </div>
+  <div class="a">
+    <p>No. There is the take, and the take comes in all shapes. Next.</p>
+  </div>
+</section>
+
+<nav class="pager"><a href="05-what-happens-in-the-region.html">&larr; 5. What Happens in the Region</a><a href="../index.html">Contents</a><a href="07-the-take.html">7. The Take &rarr;</a></nav>
+</main>
+</body>
+</html>

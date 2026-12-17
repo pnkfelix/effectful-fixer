@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. What Happens in the Region — The Effectful Fixer</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<main>
+<nav class="pager"><a href="04-a-cell-in-the-vault.html">&larr; 4. A Cell in the Vault</a><a href="../index.html">Contents</a><a href="06-one-plan-many-jobs.html">6. One Plan, Many Jobs &rarr;</a></nav>
+<h1>5. What Happens in the Region</h1>
+
+<section class="frame">
+  <div class="q">
+    <p>Do we remember <code>total</code>, from chapter 3?</p>
+    <pre class="fx" data-no-run>(define total (-&gt; ((listof int)) int)
+  (letrec ((add (-&gt; ((listof int)) int)
+             (lambda (xs)
+               (if (null? xs)
+                   0
+                   (+ (car xs) (add (cdr xs)))))))
+    add))</pre>
+  </div>
+  <div class="a">
+    <p>It adds up a list of cuts, and it is pure.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>The safecracker does not add like that. She keeps a running count on a scrap of paper, and goes down the list crossing things off.</p>
+  </div>
+  <div class="a">
+    <p>Then she needs a cell for the count. There is one in the vault.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx" data-keep>(define scrap (ref int @vault) (new 0))
+(define* total! (subr (maxeff (read @vault) (write @vault)) ((listof int)) int)
+  (lambda (xs)
+    (letrec ((each (subr (maxeff (read @vault) (write @vault)) ((listof int)) unit)
+               (lambda (ys)
+                 (if (null? ys)
+                     #u
+                     (begin (set scrap (+ (get scrap) (car ys)))
+                            (each (cdr ys)))))))
+      (begin (each xs) (get scrap)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">scrap : (ref int @vault) ! (alloc @vault)
+total! : (subr (maxeff (read @vault) (write @vault) (read (globals scrap))) ((listof int acyclic)) int) ! pure</pre>
+    <p><code>each</code> goes down the list, adding each cut to the scrap. Then <code>total!</code> reads the scrap.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Why does <code>each</code> end?</p>
+  </div>
+  <div class="a">
+    <p><code>(cdr xs)</code>, of an <code>acyclic</code> list. What it does to the scrap on the way has nothing to do with whether it ends.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(total! (list 200 200 100))</code>?</p>
+    <pre class="fx">(total! (list 200 200 100))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">500 : int ! (maxeff (read @vault) (write @vault) (read (globals scrap total!)))</pre>
+    <p><code>500</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And again?</p>
+    <pre class="fx">(total! (list 200 200 100))
+(total! (list 200 200 100))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">500 : int ! (maxeff (read @vault) (write @vault) (read (globals scrap total!)))
+1000 : int ! (maxeff (read @vault) (write @vault) (read (globals scrap total!)))</pre>
+    <p><code>500</code>, and then <code>1000</code>. Nobody wiped the scrap.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A bug!</p>
+  </div>
+  <div class="a">
+    <p>A bug that the type was pointing at all along. <code>total!</code> says it writes the vault. A procedure that writes somewhere that outlasts it can leave something behind.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then let her take a fresh scrap each time.</p>
+    <pre class="fx" data-keep>(define total (subr (maxeff (alloc @vault) (read @vault) (write @vault))
+                    ((listof int)) int)
+  (lambda (xs)
+    (let ((scrap (the (ref int @vault) (new 0))))
+      (letrec ((each (subr (maxeff (read @vault) (write @vault))
+                           ((listof int)) unit)
+                 (lambda (ys)
+                   (if (null? ys)
+                       #u
+                       (begin (set scrap (+ (get scrap) (car ys)))
+                              (each (cdr ys)))))))
+        (begin (each xs) (get scrap))))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">total : (subr (maxeff (read @vault) (write @vault) (alloc @vault)) ((listof int acyclic)) int) ! pure</pre>
+    <p>Now the cell is made inside, anew for every call. No star is needed: there is no global in it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(total (list 200 200 100))
+(total (list 200 200 100))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">500 : int ! (maxeff (read @vault) (write @vault) (alloc @vault) (read (globals total)))
+500 : int ! (maxeff (read @vault) (write @vault) (alloc @vault) (read (globals total)))</pre>
+    <p><code>500</code> and <code>500</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>This <code>total</code> makes a cell at <code>@vault</code>, reads it and writes it. So that is its effect.</p>
+  </div>
+  <div class="a">
+    <p>That is what we wrote, and FX-26 accepted it. A type may always promise <em>less</em> than the truth allows: say more effects than there are.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What if we had been bold, and written the arrow?</p>
+    <pre class="fx" data-keep>(define total (-&gt; ((listof int)) int)
+  (lambda (xs)
+    (let ((scrap (the (ref int @vault) (new 0))))
+      (letrec ((each (subr (maxeff (read @vault) (write @vault))
+                           ((listof int)) unit)
+                 (lambda (ys)
+                   (if (null? ys)
+                       #u
+                       (begin (set scrap (+ (get scrap) (car ys)))
+                              (each (cdr ys)))))))
+        (begin (each xs) (get scrap))))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">; `total` redefined: every use sees the new one
+total : (subr pure ((listof int acyclic)) int) ! pure</pre>
+    <p>It is accepted!</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But it is not pure. It writes!</p>
+  </div>
+  <div class="a">
+    <p>Who can tell?</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Whoever looks in the vault.</p>
+  </div>
+  <div class="a">
+    <p>For what? The scrap has no name outside <code>total</code>. It is made after the call starts. It is not in the answer, which is an <code>int</code>. When the call is over, nobody anywhere holds it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So no look that anybody could ever take would come out differently.</p>
+  </div>
+  <div class="a">
+    <p>And so it is nobody&#x27;s business. The effect is <em>masked</em>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How does FX-26 decide that?</p>
+  </div>
+  <div class="a">
+    <p>It asks two questions about the body of the <code>lambda</code>. Does anything it uses from outside have a type that mentions <code>@vault</code>? And does what it gives back?</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>It uses <code>xs</code>, a <code>(listof int acyclic)</code>, and gives back an <code>int</code>.</p>
+  </div>
+  <div class="a">
+    <p>Neither mentions <code>@vault</code>. So whatever was done at <code>@vault</code> was done to cells that came and went inside.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But the stash is at <code>@vault</code> too.</p>
+  </div>
+  <div class="a">
+    <p>And <code>total</code> cannot reach it without naming <code>stash</code>, or being handed it. If it did either, something it uses would have a type that mentions <code>@vault</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Let us see that.</p>
+    <pre class="fx">(define* padded (-&gt; ((listof int)) int)
+  (lambda (xs)
+    (let ((n (the (ref int @vault) (new (total xs)))))
+      (begin (set n (+ (get n) (get scrap)))
+             (get n)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `padded` is declared a (subr (read @globals) ((listof int acyclic)) int): a (subr (read @globals) ((listof int acyclic)) int) is expected here, and this is a (subr (maxeff (read @vault) (write @vault) (alloc @vault) (read (globals scrap total))) ((listof int acyclic)) int)
+  beyond what is expected, it has (maxeff (read @vault) (write @vault) (alloc @vault))</pre>
+    <p>Refused. It uses <code>scrap</code>, the global, a <code>(ref int @vault)</code>. The vault is in view, so nothing done there is hidden, not even the making of the private cell <code>n</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>All or nothing?</p>
+  </div>
+  <div class="a">
+    <p>For one region, yes. The types do not tell the cells of a region apart, remember. Once one cell of <code>@vault</code> is in view, any effect there might be on it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What about a cell that gets <em>out</em>?</p>
+    <pre class="fx">(define fresh-cell (-&gt; () (ref int @vault))
+  (lambda () (new 0)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `fresh-cell` is declared a (subr pure () (ref int @vault)): a (subr pure () (ref int @vault)) is expected here, and this is a (subr (alloc @vault) () (ref int @vault))
+  beyond what is expected, it has (alloc @vault)</pre>
+    <p>Refused. The answer&#x27;s type mentions <code>@vault</code>. Whoever calls gets a cell they can look into, so they can tell it was made.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And the meter of chapter 4, with a cell behind a procedure?</p>
+  </div>
+  <div class="a">
+    <p>Its answer is a <code>(subr (maxeff (read @m) (write @m)) () int)</code>. The region is right there, inside the latent effect. Nothing is masked, and nothing should be: <code>tick</code> really does give a new answer every time.</p>
+  </div>
+</section>
+
+<aside class="law">
+  <h2>The Seventh Law</h2>
+  <p>What is done at a region that nothing outside can name<br>
+    is nobody&#x27;s business outside.</p>
+</aside>
+
+<section class="frame">
+  <div class="q">
+    <p>It is a little odd that the safecracker&#x27;s scrap is &quot;in the vault&quot; at all.</p>
+  </div>
+  <div class="a">
+    <p>It is. We borrowed the name <code>@vault</code> for something that has nothing to do with the vault, and trusted FX-26 to see that it did not matter.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can a region be private from the start?</p>
+    <pre class="fx" data-keep>(define total (-&gt; ((listof int)) int)
+  (lambda (xs)
+    (letregion r
+      (let ((scrap (the (ref int r) (new 0))))
+        (letrec ((each (subr (maxeff (read r) (write r)) ((listof int)) unit)
+                   (lambda (ys)
+                     (if (null? ys)
+                         #u
+                         (begin (set scrap (+ (get scrap) (car ys)))
+                                (each (cdr ys)))))))
+          (begin (each xs) (get scrap)))))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">; `total` redefined: every use sees the new one
+total : (subr pure ((listof int acyclic)) int) ! pure</pre>
+    <p><code>(letregion r body)</code> makes a region nobody has ever heard of, calls it <code>r</code> for as long as the body lasts, and then it is gone. (It has no <code>@</code>: it is not a name for the whole program, only for here.)</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How is that better than borrowing <code>@vault</code>?</p>
+  </div>
+  <div class="a">
+    <p>It is a promise we can lean on. Nothing outside could <em>possibly</em> be at <code>r</code>. So everything done at <code>r</code> is masked, always.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And if we try to carry a cell out?</p>
+    <pre class="fx">(letregion r
+  (the (ref int r) (new 0)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: the value of `letregion r` would outlive its region: its type is (ref int r)</pre>
+    <p>&quot;The value of <code>letregion r</code> would outlive its region.&quot; We may bring out an <code>int</code>, or a list of symbols. Not anything whose type has <code>r</code> in it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Not even hidden in a procedure?</p>
+    <pre class="fx">(letregion r
+  (let ((c (the (ref int r) (new 0))))
+    (lambda () (begin (set c (+ 1 (get c))) (get c)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: the value of `letregion r` would outlive its region: its type is (subr (maxeff (read r) (write r)) () int)</pre>
+    <p>Not even so. The procedure&#x27;s latent effect says <code>r</code>, and the type gives it away.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So <code>letregion</code> is a room that is swept when we leave.</p>
+  </div>
+  <div class="a">
+    <p>And a guard at the door who reads types.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>What is <code>(total (list 200 200 100))</code> now?</p>
+    <pre class="fx">(total (list 200 200 100))
+total</pre>
+  </div>
+  <div class="a">
+    <pre class="out">500 : int ! (read (globals total))
+#&lt;native-closure 2 fields 0 bytes&gt; : (subr pure ((listof int acyclic)) int) ! (read (globals total))</pre>
+    <p><code>500</code>, and <code>total</code> is a <code>(subr pure ((listof int acyclic)) int)</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>That is exactly the type of chapter 3&#x27;s <code>total</code>, the one with no cell in it.</p>
+  </div>
+  <div class="a">
+    <p>Exactly. Whoever calls <code>total</code> cannot tell which one they have. They can call it early, or twice, or not at all, and reason about it as about <code>(* 6 7)</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So we may use cells on the inside and still be pure on the outside.</p>
+  </div>
+  <div class="a">
+    <p>That is the trick. Changing things is not a sin in FX-26. It is only something that must either show or be truly out of sight.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Does masking hide everything?</p>
+    <pre class="fx">(define halvings (-&gt; (int) int)
+  (lambda (n)
+    (letregion r
+      (let ((k (the (ref int r) (new 0))))
+        (letrec ((go (subr (maxeff (read r) (write r) spin) (int) int)
+                   (lambda (m)
+                     (if (&lt;= m 1)
+                         (get k)
+                         (begin (set k (+ 1 (get k)))
+                                (go (quotient m 2)))))))
+          (go n))))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `halvings` is declared a (subr pure (int) int): a (subr pure (int) int) is expected here, and this is a (subr spin (int) int)
+  beyond what is expected, it has spin</pre>
+    <p>No. The reads and writes at <code>r</code> are gone. The <code>spin</code> is not.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Why not?</p>
+  </div>
+  <div class="a">
+    <p><code>spin</code> happens at no region. There is no room to sweep. Whoever calls this may wait for ever, and no amount of privacy changes that.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And looks at globals?</p>
+  </div>
+  <div class="a">
+    <p>Never masked either. Anybody may redefine a global.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So what can be masked?</p>
+  </div>
+  <div class="a">
+    <p><code>alloc</code>, <code>read</code> and <code>write</code>, at a region; and a few more that we have not met, all of them at regions too.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>This <code>total</code> adds <code>int</code>s. The next job wants to add other things, in other regions, with other effects. Must we write it all again?</p>
+  </div>
+  <div class="a">
+    <p>Once more, with feeling. Or once, for all. Next chapter.</p>
+  </div>
+</section>
+
+<nav class="pager"><a href="04-a-cell-in-the-vault.html">&larr; 4. A Cell in the Vault</a><a href="../index.html">Contents</a><a href="06-one-plan-many-jobs.html">6. One Plan, Many Jobs &rarr;</a></nav>
+</main>
+</body>
+</html>
