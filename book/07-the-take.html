@@ -578,6 +578,85 @@ early
 
 <section class="frame">
   <div class="q">
+    <p>Is a loop with no name good for anything?</p>
+  </div>
+  <div class="a">
+    <p>It is how procedures first called themselves, before anyone had thought of <code>letrec</code>. Take <code>omega</code>, and give it some work to do on each turn round.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A <code>job</code> goes from <code>int</code> to <code>int</code>. <code>fix</code> takes a procedure <code>f</code> that, given the job to do <em>again</em>, gives the job; and it makes that job out of nothing but <code>f</code>.</p>
+    <pre class="fx">(define-type job (-&gt; (int) int))
+(define-type self (subr spin (self) job))
+(define fix (subr spin ((subr spin (job) job)) job)
+  (lambda (f)
+    ((lambda ((x self)) (f (lambda ((n int)) ((x x) n))))
+     (lambda ((x self)) (f (lambda ((n int)) ((x x) n)))))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a (subr spin (int) int), where a job is expected
+  beyond what is expected, it has spin</pre>
+    <p>Refused. There is <code>(x x)</code> in it, twice, and we called a <code>job</code> pure.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then a <code>job</code> may spin.</p>
+    <pre class="fx" data-keep>(define-type job (subr spin (int) int))
+(define-type self (subr spin (self) job))
+(define fix (subr spin ((subr spin (job) job)) job)
+  (lambda (f)
+    ((lambda ((x self)) (f (lambda ((n int)) ((x x) n))))
+     (lambda ((x self)) (f (lambda ((n int)) ((x x) n)))))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fix : (subr spin ((subr spin (job) job)) job) ! pure</pre>
+    <p>Accepted. This procedure has a name of its own: it is the <em>Y combinator</em>, and it is <code>omega</code> with <code>f</code> called on the way round.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A staircase of <code>n</code> steps, and then of <code>n</code> less one, and so on down. How many steps in all?</p>
+    <pre class="fx">(define stairs job
+  (fix (lambda ((again job))
+         (lambda ((n int))
+           (if (&lt;= n 0)
+               0
+               (+ n (again (- n 1))))))))
+(stairs 4)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">stairs : job ! (maxeff spin (read (globals fix)))
+: int ! (maxeff spin (read (globals stairs)))
+10</pre>
+    <p><code>10</code>: four and three and two and one. <code>stairs</code> went round five times. And look at what it is made of: <code>again</code> is only a parameter. Nothing in it names itself.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But <code>stairs</code> does end. <code>n</code> goes down by one, and <code>0</code> stops it.</p>
+  </div>
+  <div class="a">
+    <p>It does, and we can see that. FX-26 cannot: the going round happens inside <code>fix</code>, in <code>(x x)</code>, where nothing is seen to get smaller. So <code>spin</code> is on <code>stairs</code>, and on everything that will ever call it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And with <code>letrec</code>?</p>
+  </div>
+  <div class="a">
+    <p>The same staircase is pure, as <code>stakeout</code> was in chapter 3. That is the whole case for <code>letrec</code>. A procedure can always get round to itself somehow. <code>letrec</code> is the way of doing it where the checker can watch.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
     <p>Everything in this chapter was built once and never changed. Everything in chapter 4 changed. Is there anything in between?</p>
   </div>
   <div class="a">
