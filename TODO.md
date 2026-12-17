@@ -375,6 +375,34 @@ reasoning and none tried:
   linear in its expression operands. That is a lollipop from operands to
   an expression, enforced by a special rule.
 
+What the literature has (a search by a delegated agent, 2026-12-17, at
+the author's asking; it could read search results and snippets only, no
+full texts, so each item is to be checked before it is relied on):
+
+- **Partly established.** On nominal sets the *separated product*
+  `X * Y`, pairs with disjoint supports, is a second monoidal closed
+  structure; its closure is written with the magic wand, a notation
+  taken from BI; and name abstraction is right adjoint to the separated
+  product with a name. Andrew Pitts, *Nominal Sets: Names and Symmetry
+  in Computer Science* (Cambridge, 2013), and his talk slides "Semantics
+  of Local Names", which sketch bunched contexts with fresh-name
+  extension. So `*`, the wand and binding are connected, by Pitts.
+- **The caveat.** Moerman and Rot, "Separation and Renaming in Nominal
+  Sets" (CSL 2020): name abstraction and the wand coincide only under
+  strong assumptions; in general they differ. Also Bayeh, Fu and
+  Selinger, "The Category of Nominal Sets is Locally Monoidal Closed"
+  (arXiv), on the wand there.
+- **Not found: a bunched logic over names used for scope**, and nothing
+  applying `*` to macro hygiene or well-scoped syntax. The nearest are a
+  separation logic over nominal sets for probability (Li, Aytac,
+  Johnson-Freyd, Ahmed and Holtzen, LICS 2024; its names are random
+  variables, not binders) and hygiene defined by nominal renaming
+  without `*` (Adams, 2015, as cited by Racket's scope-sets page). So
+  the author's idea has no direct precedent that was found.
+- The agent's own inference, not cited: disjoint supports is less than
+  hygiene needs, which also has ordered scopes, shadowing and binding
+  positions.
+
 ## Open questions
 
 - **What to add.** Left out so far: modules; processes and messages;
