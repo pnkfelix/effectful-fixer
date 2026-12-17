@@ -136,11 +136,77 @@ scope.
     another type: `(nest (pairof a a acyclic))`.) This is chapter 11's
     "what does being new buy", a third time.
 
-Not yet tried: building such a term and walking it (it needs a
-procedure that calls itself at another size); a variable, which must be
-a number less than `n`, and for which nothing obvious exists; whether a
-size could be replaced by a list of names (`(nlist symbol n)`), which
-would be scope itself and not its count.
+## Round 4: scope as a type, today
+
+18. **The size-indexed term checks scope.** With entry 17's `term`, a
+    `(term 0)` under a `#:lam` is refused: "a (term 1) is expected
+    here, and this is a (term 0)". A walk that calls itself at `(+ n
+    1)` is accepted (a `letrec` at a `poly` type, `proj`ed).
+19. **But the walk must say `spin`.** "it may not end: nothing smaller,
+    or related, is passed by the call of `go` in `go`". The termination
+    check does not see that what `unfold` gives is part of what it was
+    given. Every walk of a generative recursive type pays this, and the
+    book has taught that `spin` is to be earned out.
+20. **A count is not enough for a variable.** Nothing was found for "a
+    number less than `n`" as a type, so the size-indexed term has no
+    variables. Dropped for the next.
+21. **Index the term by the type of its variables instead** (Bird and
+    Paterson's nested datatype; mine to try, not from Fixpt's docs):
+
+    ```
+    (define-type (more (v type)) (sumof (#:here unit) (#:there v)))
+    (define-generative (term (v type))
+      (sumof (#:var v)
+             (#:lit int)
+             (#:lam (term (more v)))
+             (#:app (pairof (term v) (term v) acyclic)))
+      #:seal fold #:unseal unfold)
+    (define-type none (sumof))
+    ```
+
+    Accepted. `(sumof)` is a type with no values, so `(term none)` is a
+    closed term. The identity and the constant function are `(term
+    none)`s. A variable that points past its binders: "a none is
+    expected here, and this is a (sumof (#:here unit))". A free `5` as
+    a variable: "a none is expected here, and this is a int". An open
+    term over names is a `(term symbol)`. Here the scope is a type, and
+    an unbound variable is a type error in the checker the book has
+    used since chapter 1.
+22. **`let1` as a procedure, its signature as its type.**
+
+    ```
+    (define* let1
+      (poly ((v type))
+        (subr (alloc acyclic) ((term v) (term (more v))) (term v)))
+      (plambda ((v type))
+        (lambda (init body)
+          (fold (sum #:app (cons (fold (sum #:lam body)) init))))))
+    ```
+
+    Accepted. `(bind x in body)` is `body : (term (more v))`. The wrong
+    template, `init` under the `#:lam` and `body` outside it: "a (term
+    (sumof (#:here unit) (#:there v))) is expected here, and this is a
+    (term v)". That is entry 1's check, made by the type checker, once,
+    at the definition, with no second language. And `poly ((v type))`
+    is the hygiene: the body is checked for every `v`, so it can name
+    no variable it was not handed.
+23. **Renaming and weakening can be written**: `rename`, a map over the
+    variables that goes under a `#:lam` at `(more a)` and `(more b)`,
+    and `weaken : (term v)` to `(term (more v))` from it. A template
+    that puts an operand under a binder of its own must `weaken` it, or
+    it does not check: capture is a type error. Both say `spin`, by
+    entry 19, and `(alloc acyclic)`.
+24. **None of this is connected to `define-syntax`.** A real macro's
+    operands are `datum`s (entry 12). There is no way from a use's
+    syntax to a `(term v)` and back, so entry 22 is a model of a macro
+    and not one.
+
+What this model does not have, and a real one needs: types and effects
+of the object terms (a `(term v)` is untyped; `(expr T E)` wants a term
+indexed by its type too, which is a GADT, and Fixpt's lemmas may or may
+not reach); binders that carry names for the reader; many binders at
+once and `letrec` (a rib, `(more v)` generalised to a product of
+names); definitions.
 
 ## Where this points (mine, to be tested)
 
@@ -156,3 +222,10 @@ would be scope itself and not its count.
   carries the type and effect of what it holds. Entry 17 says the
   scope index is within reach of the types that exist.
 - Entry 10 says the usage count is already there, in the wrong system.
+- Round 4 says more than was hoped: the embedding of *scope* needs
+  nothing new. A generative type indexed by the type of its variables,
+  `poly` over that type, and the ordinary checker give what `bind`
+  gives. What FX-27 would have to add is the bridge (entry 24): a
+  transformer written against such a type, and the reader's syntax
+  turned into it and back. And two debts the model shows: `spin` on
+  every walk (19), and no index for the object term's own type.

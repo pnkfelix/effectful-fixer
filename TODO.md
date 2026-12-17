@@ -94,9 +94,12 @@ message was when it went wrong). The log becomes a file in Fixpt's
 **Begun 2026-12-17.** The log is `notes/friction-macros.md`, seventeen
 entries in three rounds and a sizes test; read it before going on. The
 sizes test came out: `define-datatype` refuses a term indexed by how
-many names are in scope, and `define-generative` accepts it. Next:
-build and walk such a term; find what a variable is; try a list of
-names in place of a count; then the frames.
+many names are in scope, and `define-generative` accepts it. Then round 4: a term indexed by the *type* of its variables is
+well-scoped by the ordinary checker, and `let1` written as a `poly`
+procedure over it has `(bind x in body)` as its type, a wrong template
+a type error. Next: decide with the author what the chapter teaches
+(`define-syntax` as it is, the model, or the first then the second);
+then the frames; then the request to Fixpt for the bridge.
 
 First impressions to test, from three macros only (mine, not his):
 - The shape of a use is written twice: once in the signature, `(_ (x @
