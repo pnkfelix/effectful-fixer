@@ -89,6 +89,73 @@ able to say it is run with `test`, or `verify NAME …` (say
 `<pre class="fx" data-cmd="verify good">`), its output compared whole,
 and the type-first rewriting left off for it.
 
+### Modules: a type nobody outside can see into
+
+Raised by the author, 2026-12-17 ("macros. And modules. Maybe together
+or maybe separately"). Tried against Fixpt `1ecf96b`, from the example
+in its `docs/fx26.md`:
+
+```
+(define counter
+  (module
+    (define-generative t int #:seal up-t #:unseal down-t)
+    (define zero t (up-t 0))
+    (define inc (subr pure (t) t) (lambda (c) (up-t (+ (down-t c) 1))))
+    (define value (subr pure (t) int) (lambda (c) (down-t c)))))
+(with counter (value (inc zero)))
+(with counter (+ zero 1))
+```
+
+- `counter : (moduleof (abs t type) (val zero t) (val inc (subr pure (t)
+  t)) (val value (subr pure (t) int)))`: a module is a value, and its
+  type lists what it gives, `t` as abstract.
+- `(with counter (value (inc zero)))` is `1`.
+- `(with counter (+ zero 1))` is refused: "argument 1 is a counter..t,
+  where a int is expected". Outside, `t` is not `int`.
+
+The ideas, and where they meet what the book has:
+- `define-generative`: a new type, with its two conversions kept inside.
+  Fixpt's doc keeps abstract, generative and parametric apart as three
+  things ("Higher kinds", "Generative types"); the chapter should too.
+- `counter..t`, a type named by the module it came from, and the rule
+  that nothing may leave `m`'s scope mentioning `m..t`. This is chapter
+  5's masking rule again, for a type instead of a region.
+- `(abs stack (=> (type) type))`: an abstract type constructor, which
+  is where higher kinds earn their place (chapter 6 stops at `type`,
+  `effect`, `region`).
+- Not tried: `define-effect` in a module, modules as parameters
+  (dependent module types), `load-module` and files.
+
+### Macros: a signature is a type for syntax
+
+Separate from modules, and after them. Tried against the same Fixpt:
+
+```
+(define-syntax let1
+  (macro (_ (x @ bvar e @ expr) body @ expr) expr
+    (bind x in body))
+  (syntax-rules ((_ (y v) b) (let ((y v)) b))))
+(let1 (n 5) (* n 2))
+```
+
+- Accepted. A macro has a *signature*: the shape of a use's operands
+  (`bvar`, `expr`) and which names are in scope where (`(bind x in
+  body)`).
+- A template that breaks its signature, `(let ((y b)) v)` for the same
+  one, is refused where the macro is defined: "`b` is placed in no scope
+  of the pattern's binders, but its signature says it is in the scope of
+  `y`". (It is a read error, so nothing else in the file runs: such a
+  frame stands alone.)
+- A simple macro may leave the signature out, and it is inferred:
+  `(define-syntax unless2 (syntax-rules ((_ c a b) (if c b a))))` works.
+
+The idea to pull: the definition is checked once against its signature,
+and then every use is trusted, as a procedure's body is checked once
+against its type. The book has said that of types, effects and `spin`;
+this says it of scope. Not tried: macros that make definitions,
+procedural macros, `import-with-syntax`, a module's shape (`modnames`),
+which is where macros and modules meet.
+
 ### Tabled: what a test proves (predicate types)
 
 `(bool (then P …) (else Q …))`, Typed Racket's latent propositions; see
