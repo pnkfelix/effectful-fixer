@@ -36,21 +36,6 @@ whole to `DONE.md`; nothing finished stays here.
 
 ## Chapters to write
 
-### After "The Fine Print"
-
-Chapter 11 is written (see `DONE.md`). Left from it:
-
-- `notes/friction-contracts.md` is for the owner to read; what is worth
-  asking of Fixpt goes to its `docs/requests/`.
-- Not in the chapter: `assume`; a logic function over a list (Fixpt's
-  `sorted?` and `insert`, where the proof of `insert` "knows too little
-  of a call"); contracts with `poly` and with `allof`; behavioural
-  subtyping on the `ensures` side (only `requires` is shown).
-- The chapter ends at the edge the author cares most about: a contract
-  cannot speak of a cell. Rep invariants and abstraction functions are
-  next tried through modules (`define-generative` with seal and
-  unseal), below.
-
 ### Modules: a type nobody outside can see into
 
 Raised by the author, 2026-12-17 ("macros. And modules. Maybe together
@@ -167,6 +152,20 @@ against its type. The book has said that of types, effects and `spin`;
 this says it of scope. Not tried: macros that make definitions,
 procedural macros, `import-with-syntax`, a module's shape (`modnames`),
 which is where macros and modules meet.
+
+### Tabled: contracts and specifications
+
+Dropped from the book by the author, 2026-12-17: "let's drop chapter on
+contracts until we are ready to do them right." The chapter that was
+written, "The Fine Print" (`requires`, `ensures`, `fixpt test`, `fixpt
+verify`, two laws: who keeps which clause, and that an `ensures`
+promises no return, only an effect without `spin` does), is kept at
+`drafts/the-fine-print.html` and still passes `tools/check.py` when
+named. What got in the way is in `notes/friction-contracts.md`. Take it
+up again when Fixpt has answered
+`docs/requests/abstraction-functions-and-math-types.md` far enough to
+prove the inside of an abstraction; until then modules are written as
+abstract types only, with no rep invariants.
 
 ### Tabled: what a test proves (predicate types)
 

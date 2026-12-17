@@ -13,8 +13,9 @@ below).
 
 - Build Fixpt and run `FIXPT=path/to/fixpt tools/check.py` before every
   commit. It must print `ok`.
-- Chapter 11's `fixpt verify` reports are those given with z3 on the
-  path (`pip install z3-solver`); without it the check fails there.
+- `drafts/` holds chapters set aside. They are not in the book and are
+  checked only when named. The contracts draft needs z3 on the path
+  (`pip install z3-solver`).
 - Never write output by hand or from memory of the language. Write the
   program, run `tools/check.py --fix`, then read what came out and write
   the prose to it. FX-26 is still being designed, and it surprises.
@@ -31,8 +32,8 @@ below).
 - A question on the left, an answer on the right; short. One new thing
   to a frame. The reader should be able to answer most questions before
   looking.
-- A law only when the frames before it have earned it. There are fourteen;
-  `book/12-the-laws.html` repeats each word for word, so change both.
+- A law only when the frames before it have earned it. There are twelve;
+  `book/11-the-laws.html` repeats each word for word, so change both.
 - The examples are the book's own: a crew, a vault, a take. Nothing is
   taken from *The Little Lisper* or its successors but the manner, and
   nothing from Heist.
