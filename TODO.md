@@ -73,6 +73,50 @@ The ideas, and where they meet what the book has:
 - Not tried: `define-effect` in a module, modules as parameters
   (dependent module types), `load-module` and files.
 
+**The author's aim for this chapter** (2026-12-17): "exploring the
+classic question of existential vs generative types as the semantics
+for modularity." Fixpt's `docs/fx26.md` has a passage on exactly this
+("Abstract, generative, parametric: three things, not one"), and the
+language keeps the two apart. Tried against Fixpt `1ecf96b`, with
+`counter` as above, `other` the same text again, `(define* mk (-> ()
+(moduleof …)) (lambda () counter))` and `(define a (mk))`:
+
+- **Existential: the type is only known where the module is named.**
+  `(with (mk) (value (inc zero)))` is `1`; `(with (mk) zero)` is refused:
+  "this is a opened:961.965..t, and `opened:961.965..t` is a module's
+  abstract type, not known outside the scope where the module is named".
+  Mitchell and Plotkin's `open`: the type may not leave.
+- **A name gives it an identity.** `(with counter zero)` is a
+  `counter..t`, and may leave, since `counter` is in scope everywhere.
+- **The identity is the binding's, not the value's.** `a` *is*
+  `counter`, the same value, and `(with a (value (with counter zero)))`
+  is refused: "argument 1 is a counter..t, where a a..t is expected".
+  `(with (mk) (value (with (mk) zero)))` likewise, two openings, two
+  types. `(let ((m (if (< 1 2) counter other))) …)` makes `m..t`, which
+  takes neither `counter`'s values nor may leave the `let`.
+- **But a binding of a name keeps it.** `(define c2 counter)` has type
+  `(moduleof (desc t counter..t) …)`: transparent, and `(with c2 (value
+  (with counter zero)))` is `0`. `(let ((m counter)) …)` the same. (ML's
+  strengthening; manifest types.)
+- **Abstract without generative.** `loose` with `(define-type t int)` has
+  type `(moduleof (desc t int) …)` and `(with loose (+ zero 1))` is `1`.
+  `(the (moduleof (abs t type) …) loose)` bound as `tight` hides it: `7`
+  is "a int, where a tight..t is expected". Bound again as `tight2`, the
+  same module, `tight2..t` is not `tight..t`.
+- **Generative without abstract.** Top-level `(define-generative euro
+  int #:seal up-e #:unseal down-e)`: `(+ price 1)` refused, `(+ (down-e
+  price) 1)` fine, anyone may convert. Two over `int` are two types.
+
+So the chapter's arc: hide a type (existential, by scope); find that it
+cannot leave; name the module and it can (the path); find that two names
+for one module disagree, and that this is safe and sometimes too
+careful; then `define-generative` as the other thing, new where nothing
+is hidden; then the table of four. Not tried yet: a procedure over a
+module (`(select o t)`, Sheldon's dependent subroutines, ML's functors:
+is a functor applied twice to one argument one type or two?), and
+whether a generative type made inside a procedure called twice is one
+type or two.
+
 ### Macros: a signature is a type for syntax
 
 Separate from modules, and after them. Tried against the same Fixpt:
