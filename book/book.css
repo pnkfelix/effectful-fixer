@@ -44,3 +44,15 @@ aside.law code { font-style: normal; }
   .frame .a { padding-left: 2rem; }
 }
 pre.shell { background: none; border: 1px solid var(--rule); }
+
+/* A program and what Fixpt says of it sit on one row, side by side. */
+@media (min-width: 721px) {
+  .frame:has(> .q > pre.fx:last-child):has(> .a > pre.out:first-child) { background: linear-gradient(var(--rule), var(--rule)) center / 1px 100% no-repeat; padding: .7rem 0; }
+  .frame:has(> .q > pre.fx:last-child):has(> .a > pre.out:first-child)::before { content: ""; grid-area: 1 / 2; }
+  .frame:has(> .q > pre.fx:last-child):has(> .a > pre.out:first-child) > div { display: contents; }
+  .frame:has(> .q > pre.fx:last-child):has(> .a > pre.out:first-child) > div > * { margin-left: 1rem; margin-right: 1rem; min-width: 0; }
+  .frame:has(> .q > pre.fx:last-child):has(> .a > pre.out:first-child) > .q > * { grid-column: 1; grid-row: 1; }
+  .frame:has(> .q > pre.fx:last-child):has(> .a > pre.out:first-child) > .q > pre.fx:last-child { grid-row: 2; margin-top: 0; margin-bottom: 0; align-self: start; }
+  .frame:has(> .q > pre.fx:last-child):has(> .a > pre.out:first-child) > .a > * { grid-column: 2; }
+  .frame:has(> .q > pre.fx:last-child):has(> .a > pre.out:first-child) > .a > pre.out:first-child { grid-row: 2; margin-top: 0; align-self: start; }
+}
