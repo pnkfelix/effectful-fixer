@@ -517,6 +517,67 @@ early
 
 <section class="frame">
   <div class="q">
+    <p>A type may mention itself. May a procedure's type mention itself, in the place where its argument goes?</p>
+  </div>
+  <div class="a">
+    <p>It may be written. Watch what happens when it is used.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>A procedure that takes one of its own kind, and calls it on itself.</p>
+    <pre class="fx">(define-type self (-&gt; (self) int))
+(define omega (-&gt; (self) int) (lambda (x) (x x)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: `omega` is declared a self: a self is expected here, and this is a (subr spin (self) int)
+  beyond what is expected, it has spin</pre>
+    <p>Refused, with a word from chapter 3: <code>spin</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But nothing here calls itself. There is no name to look up, no <code>letrec</code>, no cell.</p>
+  </div>
+  <div class="a">
+    <p>There is <code>(x x)</code>. What would <code>(omega omega)</code> be, if we were allowed to ask?</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p><code>x</code> is <code>omega</code>. So it is <code>(omega omega)</code>.</p>
+  </div>
+  <div class="a">
+    <p>Which is <code>(omega omega)</code>. For ever, and without one name for anybody to redefine. This is the oldest loop there is.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How did FX-26 know?</p>
+  </div>
+  <div class="a">
+    <p>By the type alone. A procedure whose type turns up again in its own argument can be handed itself. So calling a thing of such a type is a call that may never come back, and the call says so.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then let the type say so.</p>
+    <pre class="fx">(define-type self (subr spin (self) int))
+(define omega (subr spin (self) int) (lambda (x) (x x)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">omega : self ! pure</pre>
+    <p>Accepted, and honest. That is three ways for a procedure to come round to itself: through a name that is a place, in chapter 3; through a cell, in chapter 4; and here, through a type that lets it be its own argument. Each time the Fourth Law held.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
     <p>Everything in this chapter was built once and never changed. Everything in chapter 4 changed. Is there anything in between?</p>
   </div>
   <div class="a">
