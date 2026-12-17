@@ -228,6 +228,18 @@ shape says (a datatype for the operands, a description function for a
 shape with parameters, something region-like for which names are in
 scope where), and log where one fits and where nothing yet does.
 
+His guess, same day: "the treatment of names and scopes are going to be
+key to unlocking the whole thing. It might need some more serious
+dependent type magic." Why that is likely (mine): `(bind x in body)`
+makes the description of one operand depend on another operand, the
+binder. FX-26 already indexes a type by something bound earlier in
+three ways, each a place to start: a size (`(nlist T n)`), a region
+variable, and a module path (`m..t`, and dependent module types). The
+smallest test: syntax with no names, an expression indexed by how many
+variables are in scope (a size), a binder being one more. If sizes can
+index a user's datatype, that is well-scoped syntax today; if not, that
+is the first entry in the log.
+
 The idea to pull: the definition is checked once against its signature,
 and then every use is trusted, as a procedure's body is checked once
 against its type. The book has said that of types, effects and `spin`;
