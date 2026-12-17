@@ -532,7 +532,7 @@ skim : (allof (subr pure ((sumof (#:cash int))) (sumof (#:cash int))) (subr pure
   <div class="a">
     <pre class="out">: int ! (read (globals count-out skim))
 490</pre>
-    <p><code>490</code>. The call was given cash, so it took the line that says cash, and what came back was still known to be cash.</p>
+    <p><code>490</code>. The call was given cash, so the line that says cash applies, and what came back is still known to be cash.</p>
   </div>
 </section>
 
@@ -546,7 +546,7 @@ skim : (allof (subr pure ((sumof (#:cash int))) (sumof (#:cash int))) (subr pure
     <pre class="out">pile : loot ! pure
 : loot ! (read (globals pile skim))
 #&lt;sum gem&gt;</pre>
-    <p>Then it takes the last line. A <code>loot</code> went in, and a <code>loot</code> is all we know of what came out.</p>
+    <p>Then only the last line applies. A <code>loot</code> went in, and a <code>loot</code> is all we know of what came out.</p>
   </div>
 </section>
 
@@ -608,7 +608,7 @@ inside</pre>
   </div>
   <div class="a">
     <pre class="out">fixpt: argument 1 is a door-shut, where a door-open is expected</pre>
-    <p>Refused. Nothing was run to find that out. Twice round, the door is known to be shut again, by its type: each turn took one line of <code>flip</code>.</p>
+    <p>Refused. Nothing was run to find that out. Twice round, the door is known to be shut again, by its type: each turn went by one line of <code>flip</code>.</p>
   </div>
 </section>
 
@@ -661,7 +661,34 @@ inside</pre>
 4
 : int ! (read (globals bump))
 -2</pre>
-    <p>It is, and one more than <code>-3</code> is only an <code>int</code>. One body, <code>(+ n 1)</code>, with nothing in it to choose between them. The line is chosen by what the caller knows.</p>
+    <p>It is, and one more than <code>-3</code> is only an <code>int</code>. One body, <code>(+ n 1)</code>, with nothing in it to choose between them. Which line applies is settled by what the caller knows, before anything runs.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So <code>skim</code> is three procedures, and the call picks one.</p>
+  </div>
+  <div class="a">
+    <p>No. It is one procedure, with one body, and it runs the same way whoever calls it. Nothing is picked when it runs.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>But it does one thing to cash and another to a gem.</p>
+  </div>
+  <div class="a">
+    <p>It did that when its type was <code>loot</code> to <code>loot</code>. It looks at the tag of the value in its hand, as any <code>tagcase</code> does. <code>allof</code> added no looking and no choosing. The body did not change by a letter.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then what did <code>allof</code> add?</p>
+  </div>
+  <div class="a">
+    <p>Exactness. &quot;Loot in, loot out&quot; was true of that body, and so was &quot;cash in, cash out&quot;, and so was &quot;a gem in, a gem out&quot;. They were always all true. A type with one arrow could say only one of them. <code>allof</code> says them all, of the same procedure.</p>
   </div>
 </section>
 
@@ -670,7 +697,7 @@ inside</pre>
     <p>How is this not <code>poly</code>, from chapter 6?</p>
   </div>
   <div class="a">
-    <p><code>poly</code> says: for any type whatever, and so the body may not look at what it was given. <code>allof</code> says: for exactly these, and the body is checked against each, so it may do something different for each. <code>skim</code> could not be written with <code>poly</code>. It looks.</p>
+    <p><code>poly</code> leaves a hole in the description, for the caller to fill with anything at all; so the body can know nothing about what goes there. <code>allof</code> leaves no hole. It is several whole descriptions of one body, each as exact as we care to make it, and every one of them checked.</p>
   </div>
 </section>
 
