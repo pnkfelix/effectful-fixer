@@ -138,7 +138,58 @@ f : (subr pure (int) int) ! pure
     <p>So a procedure that finds itself by looking cannot be sure what it will find.</p>
   </div>
   <div class="a">
-    <p>It may find itself. It may find itself for ever. And the message says what must be done about that: its type must say <code>spin</code>.</p>
+    <p>No. And that is more serious than it sounds. First: what does a type like <code>(-&gt; (int) int)</code> promise?</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>An <code>int</code>, if we give it an <code>int</code>.</p>
+  </div>
+  <div class="a">
+    <p>And that it <em>will</em> give it. Every call comes back. A type that is pure does not say &quot;an <code>int</code>, perhaps&quot;.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Who relies on that?</p>
+  </div>
+  <div class="a">
+    <p>Everyone who calls it, and FX-26 first of all. When it checks that a procedure ends, it does not look again inside the procedures that one calls. It takes their types at their word.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then one false word would be enough.</p>
+  </div>
+  <div class="a">
+    <p>One procedure that says it ends and does not, and every procedure that calls it is wrong about itself, and every one that calls those. We could read each of them and never find the fault. Nothing a type says would be worth believing.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Could a loop get in that nobody wrote? Here <code>g</code> calls <code>f</code>. Now let <code>f</code> be something that calls <code>g</code>.</p>
+    <pre class="fx">(define f (-&gt; (int) int) (lambda (n) (+ n 1)))
+(define* g (-&gt; (int) int) (lambda (n) (f n)))
+(define* f (-&gt; (int) int) (lambda (n) (g n)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">f : (subr pure (int) int) ! pure
+g : (subr (read (globals f)) (int) int) ! pure
+fixpt: calling `f` reads `f`, so `f` may reach itself through a global: its type must say `spin` (or, to call itself directly, it binds itself with a local `letrec`)</pre>
+    <p>Refused, and with the same strange message. Neither procedure calls itself. <code>g</code> was honest on the day it was written. The loop would have been made by the third line alone: by putting something new in the place <code>f</code>, where <code>g</code> looks.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So that is what the message is guarding.</p>
+  </div>
+  <div class="a">
+    <p>Yes. A global is a place, and a place can be written. A loop that runs through a place is made by a write, at any time, by anyone, and no check of any one procedure sees it being made. So FX-26 asks at the only moment it can: when a procedure is put in a place, do its calls read that very place? If they do, it must not promise to end. Its type must say <code>spin</code>.</p>
   </div>
 </section>
 
