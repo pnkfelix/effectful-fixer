@@ -32,6 +32,9 @@ whole to `DONE.md`; nothing finished stays here.
 
 ## Small things
 
+- Chapter 7 has grown long: products, sums, datatypes, `oneof`, `allof`,
+  recursive types, omega and Y. It may want to be two chapters; that
+  renumbers the pages after it.
 - Say in the README which Fixpt commit the output is from, each time it
   is regenerated (now `1ecf96b`).
 - The chapters call an effect "what it took" in places. An effect is what

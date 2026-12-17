@@ -461,6 +461,221 @@ early
 
 <section class="frame">
   <div class="q">
+    <p>The fence takes ten off every piece of cash that passes through his hands. Gems and art he does not touch.</p>
+    <pre class="fx" data-keep>(define skim (-&gt; (loot) loot)
+  (lambda (l)
+    (tagcase l
+      (#:cash n (sum #:cash (- n 10)))
+      (else other other))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">skim : (subr pure (loot) loot) ! pure</pre>
+    <p>Loot in, loot out.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>The driver is paid in cash, and counts it.</p>
+    <pre class="fx" data-keep>(define count-out (-&gt; ((sumof (#:cash int))) int)
+  (lambda (c) (tagcase c (#:cash n n))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">count-out : (subr pure ((sumof (#:cash int))) int) ! pure</pre>
+    <p>A procedure that will take cash and nothing else. Its type has one tag in it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Pay him what the fence passes on.</p>
+    <pre class="fx">(count-out (skim (sum #:cash 500)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a loot, where a (sumof (#:cash int)) is expected</pre>
+    <p>Refused. We gave the fence cash. We can see that cash comes back. But the type of <code>skim</code> says only <code>loot</code>, and a <code>loot</code> might be a gem.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>The type forgot something the procedure knows.</p>
+  </div>
+  <div class="a">
+    <p>It did. And a narrower type would forget something else: say &quot;cash in, cash out&quot; and the fence can no longer be handed a gem. We want to say both.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Can a procedure have more than one type?</p>
+    <pre class="fx" data-keep>(define skim (allof (-&gt; ((sumof (#:cash int))) (sumof (#:cash int)))
+                    (-&gt; ((sumof (#:gem symbol))) (sumof (#:gem symbol)))
+                    (-&gt; (loot) loot))
+  (lambda (l)
+    (tagcase l
+      (#:cash n (sum #:cash (- n 10)))
+      (else other other))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">; `skim` redefined: every use sees the new one
+skim : (allof (subr pure ((sumof (#:cash int))) (sumof (#:cash int))) (subr pure ((sumof (#:gem symbol))) (sumof (#:gem symbol))) (subr pure (loot) loot)) ! pure</pre>
+    <p>It can. <code>allof</code>: one procedure, and every one of these types is its type. Cash in, cash out. A gem in, a gem out. And for whoever does not know what they are holding, loot in, loot out.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Now pay the driver.</p>
+    <pre class="fx">(count-out (skim (sum #:cash 500)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">: int ! (read (globals count-out skim))
+490</pre>
+    <p><code>490</code>. The call was given cash, so it took the line that says cash, and what came back was still known to be cash.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And a piece off the pile, when nobody has looked at it?</p>
+    <pre class="fx">(define pile loot (sum #:gem 'ruby))
+(skim pile)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">pile : loot ! pure
+: loot ! (read (globals pile skim))
+#&lt;sum gem&gt;</pre>
+    <p>Then it takes the last line. A <code>loot</code> went in, and a <code>loot</code> is all we know of what came out.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Did FX-26 take our word for each line? Here is a fence who swaps the cash for paste.</p>
+    <pre class="fx">(define swap (allof (-&gt; ((sumof (#:cash int))) (sumof (#:cash int)))
+                    (-&gt; ((sumof (#:gem symbol))) (sumof (#:gem symbol))))
+  (lambda (l)
+    (tagcase l
+      (#:cash n (sum #:gem 'paste))
+      (#:gem g (sum #:gem g)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: a (sumof (#:cash int)) is expected here, and this is a (sumof (#:gem symbol))</pre>
+    <p>It did not. The one body is checked once for every line. When the line says a piece of cash comes in, only the cash arm can run, and what it gives must be what that line promises.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>The vault door is open or it is shut. Whoever works the wheel leaves it the other way.</p>
+    <pre class="fx" data-keep>(define-type door-open (sumof (#:open unit)))
+(define-type door-shut (sumof (#:shut unit)))
+(define flip (allof (-&gt; (door-open) door-shut)
+                    (-&gt; (door-shut) door-open))
+  (lambda (d)
+    (tagcase d
+      (#:open u (sum #:shut #u))
+      (#:shut u (sum #:open #u)))))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">flip : (allof (subr pure (door-open) door-shut) (subr pure (door-shut) door-open)) ! pure</pre>
+    <p>Two types this time, and neither line gives back what it was given. An open door in, a shut door out. A shut door in, an open one out.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Nobody walks into a vault unless the door is open.</p>
+    <pre class="fx" data-keep>(define walk-in (-&gt; (door-open) symbol)
+  (lambda (d) 'inside))
+(define shut door-shut (sum #:shut #u))
+(walk-in (flip shut))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">walk-in : (subr pure (door-open) symbol) ! pure
+shut : door-shut ! pure
+: symbol ! (read (globals flip shut walk-in))
+inside</pre>
+    <p>In. The wheel was turned once, and a shut door became an open one.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>And if the wheel is turned twice?</p>
+    <pre class="fx">(walk-in (flip (flip shut)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a door-shut, where a door-open is expected</pre>
+    <p>Refused. Nothing was run to find that out. Twice round, the door is known to be shut again, by its type: each turn took one line of <code>flip</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>So the type of a thing can follow what has been done to it.</p>
+  </div>
+  <div class="a">
+    <p>Yes. Each line of an <code>allof</code> says: what comes in like this goes out like that. Open to shut, shut to open, cash to cash. Whatever can be told apart by a type can be kept track of this way.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>We turn the wheel and the door is open. We keep hold of that open door. Somebody shuts it.</p>
+    <pre class="fx">(define ours door-open (flip shut))
+(flip ours)
+(walk-in ours)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">ours : door-open ! (read (globals flip shut))
+: door-shut ! (read (globals flip ours))
+#&lt;sum shut&gt;
+: symbol ! (read (globals ours walk-in))
+inside</pre>
+    <p>We walked in. FX-26 allowed it, and it should worry us. <code>flip</code> did not change <code>ours</code>; it gave back another value, and the old one is still an open door for as long as we hold it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then the types do not know that the old door is gone.</p>
+  </div>
+  <div class="a">
+    <p>They do not. <code>allof</code> says what each step turns into what. It has no way to say &quot;and the thing you had before may not be used again&quot;. That would take a kind of type FX-26 does not have.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>One more. In chapter 2 a count was a <code>nat</code>. Is one more than a count still a count?</p>
+    <pre class="fx">(define bump (allof (-&gt; (nat) nat) (-&gt; (int) int))
+  (lambda (n) (+ n 1)))
+(bump (length crew))
+(bump -3)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">bump : (allof (subr pure (nat) nat) (subr pure (int) int)) ! pure
+: nat ! (read (globals bump crew))
+4
+: int ! (read (globals bump))
+-2</pre>
+    <p>It is, and one more than <code>-3</code> is only an <code>int</code>. One body, <code>(+ n 1)</code>, with nothing in it to choose between them. The line is chosen by what the caller knows.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>How is this not <code>poly</code>, from chapter 6?</p>
+  </div>
+  <div class="a">
+    <p><code>poly</code> says: for any type whatever, and so the body may not look at what it was given. <code>allof</code> says: for exactly these, and the body is checked against each, so it may do something different for each. <code>skim</code> could not be written with <code>poly</code>. It looks.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
     <p>One last shape. A plan is a step, or it is a list of plans.</p>
     <pre class="fx" data-keep>(define-type plan (oneof symbol (listof plan)))
 (define job plan
@@ -652,6 +867,37 @@ early
   </div>
   <div class="a">
     <p>The same staircase is pure, as <code>stakeout</code> was in chapter 3. That is the whole case for <code>letrec</code>. A procedure can always get round to itself somehow. <code>letrec</code> is the way of doing it where the checker can watch.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Back to <code>(x x)</code> for a moment. It needs <code>x</code> to be two things: a procedure, and something that procedure will take. We have a way to say two things now.</p>
+    <pre class="fx" data-keep>(define selfapp (-&gt; ((allof (-&gt; ((-&gt; (int) int)) int) (-&gt; (int) int))) int)
+  (lambda (x) (x x)))</pre>
+  </div>
+  <div class="a">
+    <pre class="out">selfapp : (subr pure ((allof (subr pure ((subr pure (int) int)) int) (subr pure (int) int))) int) ! pure</pre>
+    <p>Accepted, and pure. No <code>spin</code>.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <p>Then the oldest loop is back, and FX-26 has missed it.</p>
+  </div>
+  <div class="a">
+    <p>Try to make it.</p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="q">
+    <pre class="fx">(selfapp selfapp)</pre>
+  </div>
+  <div class="a">
+    <pre class="out">fixpt: argument 1 is a (subr pure ((allof (subr pure ((subr pure (int) int)) int) (subr pure (int) int))) int), where a (allof (subr pure ((subr pure (int) int)) int) (subr pure (int) int)) is expected</pre>
+    <p>Refused. <code>selfapp</code> takes a thing with two types, and <code>selfapp</code> is not either of them. To hand it to itself its type would have to contain itself, as <code>self</code> did. So it was never <code>(x x)</code> that went round for ever. It was the type that had itself inside.</p>
   </div>
 </section>
 

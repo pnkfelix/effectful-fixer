@@ -4,6 +4,11 @@ Finished items, moved here whole from `TODO.md`, newest first.
 
 ## 2026-12-17
 
+- **Self-reference and `allof`.** Chapter 3 says why a loop through a
+  global is serious, with a knot tied by redefinition. Chapter 7 has
+  `allof` (the fence's `skim`, the vault door's `flip`, `bump`), what it
+  cannot say (that the old door is gone), omega, the Y combinator, and
+  `(x x)` pure under `allof`.
 - **The page fits itself.** In two columns a program stands level with
   its type and effect, and a program of several forms is rows, each
   level with what was said of it. `book/book.js` re-indents any
