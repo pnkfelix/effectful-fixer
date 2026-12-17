@@ -5,6 +5,13 @@ whole to `DONE.md`; nothing finished stays here.
 
 ## Waiting on someone
 
+- **Fixpt: abstraction functions, math types, ghost state.** A challenge
+  filed 2026-12-17 as Fixpt's
+  `docs/requests/abstraction-functions-and-math-types.md`, in five steps
+  each with a program to aim at. A chapter follows "The Fine Print" for
+  each step that lands. Today only the client's half works: a contract
+  over a sealed type can be stated and used, not proved from inside.
+
 - **Fixpt: print type and effect before the value.** Asked for in
   Fixpt's `docs/requests/eval-type-and-effect-first.md`. The book already
   shows `: type ! effect` and then the value. When Fixpt prints that,

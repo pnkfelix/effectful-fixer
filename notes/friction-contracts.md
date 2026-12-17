@@ -112,6 +112,22 @@ and "the wrong `owed`" has `x` for `(- 0 x)`.
     would make the first frames of the chapter less strange; as it is
     the book has to say "carried, and nobody has read it yet".
 
+## Abstraction functions (tried after the chapter)
+
+The programs are in Fixpt's
+`docs/requests/abstraction-functions-and-math-types.md`.
+
+13. **`fixpt test` fails on a contract over a generative type**:
+    "check: `up` is declared a (subr pure (int) tally): a tally is
+    expected here, and this is a int", of a program `eval` and `verify`
+    take.
+14. **An abstraction function can be stated, and clients can use it,
+    but its implementation cannot be proved**, and a right and a wrong
+    implementation get the same "not proved" report.
+15. **A logic function that unseals must bring `down` in by `let`**;
+    written directly it reads a global and is not `pure`.
+16. **Inside a `module`** the same contract is "`r` is not an `int`".
+
 ## Seen and liked
 
 - "not proved … but run, it holds for n = 2: the proof lacks a fact the
