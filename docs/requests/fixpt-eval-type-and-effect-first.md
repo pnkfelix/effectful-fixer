@@ -1,6 +1,7 @@
 # Request to Fixpt: print an expression's type and effect before its value
 
-Status: drafted 2026-12-17 for *The Effectful Fixer*
+Status: answered, as seen in Fixpt ea03b37 (pulled 2026-12-29): `fixpt eval`
+prints `: type ! effect` and then the value. Drafted 2026-12-17 for *The Effectful Fixer*
 (`pnkfelix/effectful-fixer`, a book that teaches FX-26 by `fixpt eval`'s
 output), at the user's suggestion, for the user to take to the Fixpt
 team. Against Fixpt 1ecf96b. Nothing was prototyped; Fixpt is unchanged.

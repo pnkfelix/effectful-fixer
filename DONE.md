@@ -60,3 +60,4 @@ Finished items, moved here whole from `TODO.md`, newest first.
   invented examples (a crew, a vault, a take), every one of them run.
 
 - 2026-12-17: write-only-here rule recorded in `CLAUDE.md`; `docs/requests/` made; a hook in `.claude/` refuses git and GitHub writes aimed at another repository.
+- 2026-12-29: Fixpt (`ea03b37`) prints `: type ! effect` and then the value, as asked. The checker's rewriting (`forms`, `type_first`, `OLD`) and the "for now" notes are gone. Eight outputs refreshed: a redefinition's note now follows its line, and one frozen-data message names `acyclic`.

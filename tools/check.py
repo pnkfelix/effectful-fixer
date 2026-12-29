@@ -30,84 +30,7 @@ CMD = re.compile(r'data-cmd="([^"]*)"')
 PRE = re.compile(r'<pre class="(fx|out)"([^>]*)>(.*?)</pre>', re.S)
 
 
-def forms(program):
-    """The head of each top-level form, and how many lines it reports."""
-    out, i, n = [], 0, len(program)
-    while i < n:
-        c = program[i]
-        if c.isspace() or c in "'`,":
-            i += 1
-        elif c == ";":
-            i = program.find("\n", i) % (n + 1)
-        else:
-            start, depth = i, 0
-            while i < n:
-                c = program[i]
-                if c == ";":
-                    i = program.find("\n", i) % (n + 1)
-                    continue
-                if c == '"':
-                    i += 1
-                    while i < n and program[i] != '"':
-                        i += 2 if program[i] == "\\" else 1
-                elif c in "([":
-                    depth += 1
-                elif c in ")]":
-                    depth -= 1
-                elif c.isspace() and depth == 0:
-                    break
-                i += 1
-                if depth == 0 and c in ')]"':
-                    break
-            text = program[start:i]
-            head = re.match(r"\((\S+)", text)
-            head = head.group(1) if head else ""
-            if head == "define-datatype":
-                out.append(len(re.findall(r"\(", re.sub(r"\([^()]*\)", "()", text[1:]))))
-            elif head == "define-generative":
-                out.append(len(re.findall(r"#:(?:un)?seal\b", text)))  # its conversions
-            elif head == "define-type":
-                out.append(0)  # says nothing
-            elif head.startswith("define"):
-                out.append(1)
-            else:
-                out.append(None)  # an expression
-    return out
-
-
-def type_first(program, lines):
-    """`value : T ! E` as `: T ! E` and then the value, for each expression."""
-    todo, out = [n for n in forms(program) if n != 0], []
-    for line in lines:
-        if line.startswith(("fixpt:", "! ", ";", "  ")) or not todo:
-            out.append(line)
-        elif todo[0] is not None:
-            todo[0] -= 1
-            if not todo[0]:
-                todo.pop(0)
-            out.append(line)
-        else:
-            todo.pop(0)
-            value, _, found = line.rpartition(" : ")
-            out.append(": " + found)
-            if value:
-                out.append(value)
-    return out
-
-
-OLD = None
-
-
-def run(program):
-    global OLD
-    if OLD is None:
-        OLD = False
-        OLD = not run("5\n")[0].startswith(": ")
-    lines = run1(program)
-    return type_first(program, lines) if OLD else lines
-
-
-def run1(program, cmd="eval"):
+def run(program, cmd="eval"):
     """What `fixpt CMD example.fx ARG…` prints, without its places."""
     cmd, *names = cmd.split()
     with tempfile.TemporaryDirectory() as d:
@@ -148,7 +71,7 @@ def check(path, fix):
             if "data-keep" in m.group(2):
                 prelude, prelude_out = program, prelude_out + len(actual)
         if cmd:
-            actual = run1(program, cmd.group(1))  # all of it, as printed
+            actual = run(program, cmd.group(1))  # all of it, as printed
         nxt = pres[n + 1] if n + 1 < len(pres) else None
         if nxt and nxt.group(1) == "out":
             expected = html.unescape(nxt.group(3)).split("\n")

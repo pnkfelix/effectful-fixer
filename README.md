@@ -94,18 +94,11 @@ ok
   `fixpt verify` uses z3 when it finds one, and the draft in `drafts/` shows what it
   says with z3 (`pip install z3-solver`).
 - An error's place in its file (`job.fx:3:14:`) is left out of the book.
-- The book shows an expression as `: type ! effect` and then its value
-  on the next line. Fixpt at `1ecf96b` prints `value : type ! effect` on
-  one line; it has been asked to change
-  (`docs/requests/eval-type-and-effect-first.md` in Fixpt), and until
-  it does `tools/check.py` rewrites its lines before comparing. The
-  checker looks at what Fixpt prints for `5` to decide, so it needs no
-  change when Fixpt does.
 - `tools/check.py --fix` rewrites the `out` blocks from what Fixpt prints
   now. Read the difference before keeping it: the prose around a block
   says what the block shows.
 
-The output in the book is from Fixpt at commit `1ecf96b` (2026-12-16).
+The output in the book is from Fixpt at commit `ea03b37` (2026-12-27).
 FX-26 is still being designed, and its messages and types change; when
 they do, `tools/check.py` says where the book has fallen behind.
 

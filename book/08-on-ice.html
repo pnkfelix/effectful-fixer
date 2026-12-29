@@ -67,7 +67,7 @@ ozzie</pre>
   </div>
   <div class="a">
     <pre class="out">crew : (listof symbol acyclic) ! pure
-fixpt: this writes frozen data, whose region is `const`</pre>
+fixpt: this writes frozen data, whose region is `acyclic`</pre>
     <p>No. &quot;This writes frozen data.&quot; An <code>acyclic</code> list is on ice: nobody writes it, ever. That is why reading one was never an effect.</p>
   </div>
 </section>

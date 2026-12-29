@@ -23,9 +23,6 @@ below).
   refused"), try it before writing it.
 - When `--fix` changes a block, reread the frames around it: the prose
   says what the block shows.
-- The exception: the book shows `: type ! effect` and then the value,
-  ahead of Fixpt, and `tools/check.py` rewrites Fixpt's lines to that.
-  `TODO.md` says when that comes out.
 
 ## How it is written
 

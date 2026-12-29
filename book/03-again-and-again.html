@@ -125,8 +125,8 @@
 g : (subr (read (globals f)) (int) int) ! pure
 : int ! (read (globals f g))
 2
-; `f` redefined: every use sees the new one
 f : (subr pure (int) int) ! pure
+; `f` redefined: every use sees the new one
 : int ! (read (globals f g))
 100</pre>
     <p>It can. <code>g</code> was never touched, and its answer changed, because <code>g</code> looks for <code>f</code> each time it is called.</p>
@@ -292,8 +292,8 @@ fixpt: calling `f` reads `f`, so `f` may reach itself through a global: its type
     go))</pre>
   </div>
   <div class="a">
-    <pre class="out">; `count` redefined: every use sees the new one
-count : (subr pure ((listof symbol acyclic)) int) ! pure</pre>
+    <pre class="out">count : (subr pure ((listof symbol acyclic)) int) ! pure
+; `count` redefined: every use sees the new one</pre>
     <p>With <code>letrec</code>. It makes a procedure, here named <code>go</code>, that knows itself directly. Nobody can redefine <code>go</code>; nobody outside can even see it.</p>
   </div>
 </section>

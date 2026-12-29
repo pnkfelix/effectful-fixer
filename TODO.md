@@ -5,7 +5,7 @@ whole to `DONE.md`; nothing finished stays here.
 
 ## Waiting on someone
 
-The three Fixpt requests below live in this repo's `docs/requests/`
+The Fixpt requests below live in this repo's `docs/requests/`
 as `fixpt-<name>.md`. Copies were pushed to Fixpt's own repository
 before the write-only-here rule, and stay there.
 
@@ -23,13 +23,6 @@ before the write-only-here rule, and stay there.
   each step that lands. Today only the client's half works: a contract
   over a sealed type can be stated and used, not proved from inside.
 
-- **Fixpt: print type and effect before the value.** Asked for in
-  Fixpt's `docs/requests/eval-type-and-effect-first.md`. The book already
-  shows `: type ! effect` and then the value. When Fixpt prints that,
-  run `tools/check.py`, then take the rewriting (`forms`, `type_first`,
-  `OLD`) out of it, and the "for now" notes out of the preface and the
-  README. If Fixpt chooses the three-line form instead, rerun
-  `tools/check.py --fix` and revise chapter 1's first frames to match.
 - **GitHub Pages.** To be turned on by the owner: Settings → Pages →
   deploy from a branch, `main`, `/ (root)`. Then put the address in the
   README.

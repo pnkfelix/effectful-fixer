@@ -162,8 +162,8 @@ total! : (subr (maxeff (read @vault) (write @vault) (read (globals scrap))) ((li
         (begin (each xs) (get scrap))))))</pre>
   </div>
   <div class="a">
-    <pre class="out">; `total` redefined: every use sees the new one
-total : (subr pure ((listof int acyclic)) int) ! pure</pre>
+    <pre class="out">total : (subr pure ((listof int acyclic)) int) ! pure
+; `total` redefined: every use sees the new one</pre>
     <p>It is accepted!</p>
   </div>
 </section>
@@ -300,8 +300,8 @@ total : (subr pure ((listof int acyclic)) int) ! pure</pre>
           (begin (each xs) (get scrap)))))))</pre>
   </div>
   <div class="a">
-    <pre class="out">; `total` redefined: every use sees the new one
-total : (subr pure ((listof int acyclic)) int) ! pure</pre>
+    <pre class="out">total : (subr pure ((listof int acyclic)) int) ! pure
+; `total` redefined: every use sees the new one</pre>
     <p><code>(letregion r body)</code> makes a region nobody has ever heard of, calls it <code>r</code> for as long as the body lasts, and then it is gone. (It has no <code>@</code>: it is not a name for the whole program, only for here.)</p>
   </div>
 </section>

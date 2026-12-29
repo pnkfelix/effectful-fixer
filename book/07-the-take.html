@@ -518,8 +518,8 @@ early
       (else other other))))</pre>
   </div>
   <div class="a">
-    <pre class="out">; `skim` redefined: every use sees the new one
-skim : (allof (subr pure ((sumof (#:cash int))) (sumof (#:cash int))) (subr pure ((sumof (#:gem symbol))) (sumof (#:gem symbol))) (subr pure (loot) loot)) ! pure</pre>
+    <pre class="out">skim : (allof (subr pure ((sumof (#:cash int))) (sumof (#:cash int))) (subr pure ((sumof (#:gem symbol))) (sumof (#:gem symbol))) (subr pure (loot) loot)) ! pure
+; `skim` redefined: every use sees the new one</pre>
     <p>It can. <code>allof</code>: one procedure, and every one of these types is its type. Cash in, cash out. A gem in, a gem out. And for whoever does not know what they are holding, loot in, loot out.</p>
   </div>
 </section>

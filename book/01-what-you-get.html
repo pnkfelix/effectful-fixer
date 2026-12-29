@@ -550,8 +550,8 @@ early</pre>
 (fixed-share take)</pre>
   </div>
   <div class="a">
-    <pre class="out">; `crew-size` redefined: every use sees the new one
-crew-size : int ! pure
+    <pre class="out">crew-size : int ! pure
+; `crew-size` redefined: every use sees the new one
 : int ! (read (globals crew-size share take))
 100
 : int ! (read (globals fixed-share take))

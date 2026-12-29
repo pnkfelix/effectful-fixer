@@ -206,8 +206,8 @@ driver
   (lambda (f x) (f (f x))))</pre>
   </div>
   <div class="a">
-    <pre class="out">; `twice` redefined
-twice : (poly ((t type) (e effect)) (subr e ((subr e (t) t) t) t)) ! pure</pre>
+    <pre class="out">twice : (poly ((t type) (e effect)) (subr e ((subr e (t) t) t) t)) ! pure
+; `twice` redefined</pre>
     <p>For any type <code>t</code> and any <em>effect</em> <code>e</code>: given an <code>f</code> that does no more than <code>e</code> when called, <code>twice</code> does no more than <code>e</code> when called.</p>
   </div>
 </section>
